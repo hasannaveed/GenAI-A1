@@ -17,3 +17,10 @@ models/*.onnx
 results/**/ckpt/
 results/**/onnx/
 !results/**/mlflow.db
+report/*.aux
+report/*.log
+report/*.out
+report/*.pdf
+report/*.bbl
+report/*.blg
+report/*.synctex.gz
