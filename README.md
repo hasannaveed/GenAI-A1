@@ -20,19 +20,23 @@ scripts/make_kaggle_nb*.py     builds the Kaggle notebooks in kaggle/
 app/backend                    FastAPI + onnxruntime        (Dockerfile, tests)
 app/frontend                   React + Tailwind (Vite)      (Dockerfile, nginx.conf)
 docker-compose.yml             starts the whole application
-models/                        put the trained *.onnx files here (not committed - see below)
-results/                       exported metrics, manifests, figures, Optuna tables, MLflow DBs
+models/                        the 7 trained ONNX models used by the app (tracked with Git LFS)
+results/                       metrics JSON/CSV, manifests, figures, Optuna tables, MLflow DBs (tasks123/, task1_v2/, task4/)
+tests/                         data-pipeline unit tests   (app/backend/tests: API tests)
+report/                        IEEE LaTeX report (main.tex, figures, generated tables)
+docs/                          assignment, Stitch prompt/design, demo-video script
+kaggle/                        the notebooks used to train on Kaggle GPUs
 ```
 
 ## 1. Run the application (Docker)
 Requirements: Docker Desktop / Docker Engine with Compose v2.
 ```bash
 git clone <repo-url> && cd <repo>
-# put the 8 ONNX files into ./models  (download link: see MODELS section below)
+git lfs pull                       # fetches the ONNX files in ./models (needs Git LFS)
 docker compose up --build
 # open http://localhost:8080
 ```
-Expected files in `models/`: `universal_dae.onnx classifier.onnx expert_salt_pepper.onnx expert_blur.onnx expert_occlusion.onnx soft_moe.onnx generator.onnx`.
+Expected files in `models/` (7 files, ~190 MB; if you cannot use Git LFS, re-create them as in section 2 or ask the author for the download link): `universal_dae.onnx classifier.onnx expert_salt_pepper.onnx expert_blur.onnx expert_occlusion.onnx soft_moe.onnx generator.onnx`.
 `GET http://localhost:8080/api/health` lists which model files were found.
 
 ### API
@@ -59,3 +63,21 @@ MODELS_DIR=models uvicorn app.main:app --app-dir app/backend --port 8000
 cd app/frontend && npm install && npm run dev      # http://localhost:5173 (proxies /api to :8000)
 cd app/backend && MODELS_DIR=../../models pytest -q
 ```
+
+## 4. Tests
+```bash
+python -m pytest tests -q                                   # corruption ranges, determinism, manifests, split, shapes, SSIM
+cd app/backend && MODELS_DIR=../../models python -m pytest -q   # API: all endpoints, validation errors, probability/weight sums
+```
+
+## 5. Results summary (test manifest, 36,690 samples; PSNR in dB)
+| System | corrupted-image mean PSNR | note |
+|---|---|---|
+| corrupted input | 19.26 | |
+| Task 1 universal DAE (run B, deployed) | 21.20 | bottleneck K=16 at 8x8 |
+| Task 2 hard routing (predicted) | 21.27 | classifier accuracy 98.9 %, macro-F1 0.983 |
+| Task 3 soft MoE | 22.22 | best SSIM and best on blur |
+Task 4 (official FS2K test split, [0,1] units): L1 0.117, SSIM 0.50, PSNR 14.5 dB for the deployed epoch-150 generator (epoch-19 best-val-L1 checkpoint: 0.115 / 0.505 / 14.9, but visually much weaker). See the report for the full analysis, failure cases and limitations.
+
+## 6. Experiment tracking
+`mlflow ui --backend-store-uri sqlite:///results/tasks123/mlflow.db` (also `results/task1_v2/mlflow.db`, `results/task4/mlflow.db`).
