@@ -17,7 +17,7 @@
 \author{\IEEEauthorblockN{Muhammad Hasan Naveed}
 \IEEEauthorblockA{Generative AI -- Assignment \#1\\
 Student ID: 23I-0797\\
-Code: \TODO{GitHub repository URL} \quad Demo video: \TODO{YouTube URL}}}
+Code: \url{https://github.com/hasannaveed/GenAI-A1} \quad Demo video: \url{https://youtu.be/1x1cN1sYOV8}}}
 
 \maketitle
 
@@ -184,7 +184,7 @@ Under an identical corruption protocol, all three restoration designs clearly im
 
 \appendices
 \section{AI-assistance statement}
-Claude Code (Anthropic) was used as a coding and research assistant for: writing the data pipeline, corruption functions, model code, training/evaluation scripts, the FastAPI/React/Docker application and the LaTeX report skeleton; debugging (e.g.\ finding that the local GPU stack crashed, that the FS2K style label differs from the folder index, and a validation-ordering bug in the API); and running Kaggle notebooks. Verification: every script was executed end-to-end on tiny CPU configurations before the real runs; ONNX outputs were compared with PyTorch; the API has automated tests; all numbers in this report are generated from the result files of the real training runs by \texttt{scripts/build\_report\_tables.py}; no model weights were written by hand or downloaded -- all weights come from the training code in the repository. Corrections made after review: the aggregate-PSNR issue caused by clean images (reported separately), a duplicated CPU-only Kaggle run (cancelled), and the API validation order. \TODO{Add any additional tools you used (e.g.\ Google Stitch, ChatGPT) and what was corrected.}
+Claude Code (Anthropic) was used as a coding and research assistant for: writing the data pipeline, corruption functions, model code, training/evaluation scripts, the FastAPI/React/Docker application and the LaTeX report skeleton; debugging (e.g.\ finding that the local GPU stack crashed, that the FS2K style label differs from the folder index, and a validation-ordering bug in the API); and running Kaggle notebooks. Verification: every script was executed end-to-end on tiny CPU configurations before the real runs; ONNX outputs were compared with PyTorch; the API has automated tests; all numbers in this report are generated from the result files of the real training runs by \texttt{scripts/build\_report\_tables.py}; no model weights were written by hand or downloaded -- all weights come from the training code in the repository. Corrections made after review: the aggregate-PSNR issue caused by clean images (reported separately), a duplicated CPU-only Kaggle run (cancelled), and the API validation order. Google Stitch was used by the author to design the interface (Fig.~\ref{fig:stitch}). The demo video was composed with the HyperFrames CLI from recordings of the running application; its narration uses the local Kokoro-82M text-to-speech model, so the voice is synthetic.
 
 \begin{thebibliography}{99}
 \bibitem{vincent2008} P.~Vincent, H.~Larochelle, Y.~Bengio and P.-A.~Manzagol, ``Extracting and composing robust features with denoising autoencoders,'' in \emph{Proc. ICML}, 2008, pp.~1096--1103.
@@ -197,6 +197,6 @@ Claude Code (Anthropic) was used as a coding and research assistant for: writing
 \bibitem{ronneberger2015} O.~Ronneberger, P.~Fischer and T.~Brox, ``U-Net: convolutional networks for biomedical image segmentation,'' in \emph{Proc. MICCAI}, 2015, pp.~234--241.
 \bibitem{akiba2019} T.~Akiba, S.~Sano, T.~Yanase, T.~Ohta and M.~Koyama, ``Optuna: a next-generation hyperparameter optimization framework,'' in \emph{Proc. KDD}, 2019, pp.~2623--2631.
 \bibitem{parkhi2012} O.~M.~Parkhi, A.~Vedaldi, A.~Zisserman and C.~V.~Jawahar, ``Cats and dogs,'' in \emph{Proc. CVPR}, 2012, pp.~3498--3505.
-\bibitem{fs2k} D.-P.~Fan \emph{et al.}, ``Facial-sketch synthesis: a new challenge,'' \emph{Mach. Intell. Res.}, 2022. \TODO{verify bibliographic details of the FS2K paper before submission}
+\bibitem{fs2k} D.-P.~Fan \emph{et al.}, ``Facial-sketch synthesis: a new challenge,'' \emph{Mach. Intell. Res.}, vol.~19, pp.~257--287, 2022.
 \end{thebibliography}
 \end{document}

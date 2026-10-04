@@ -31,7 +31,7 @@ kaggle/                        the notebooks used to train on Kaggle GPUs
 ## 1. Run the application (Docker)
 Requirements: Docker Desktop / Docker Engine with Compose v2.
 ```bash
-git clone <repo-url> && cd <repo>
+git clone https://github.com/hasannaveed/GenAI-A1.git && cd GenAI-A1
 git lfs pull                       # fetches the ONNX files in ./models (needs Git LFS)
 docker compose up --build
 # open http://localhost:8080
@@ -81,3 +81,6 @@ Task 4 (official FS2K test split, [0,1] units): L1 0.117, SSIM 0.50, PSNR 14.5 d
 
 ## 6. Experiment tracking
 `mlflow ui --backend-store-uri sqlite:///results/tasks123/mlflow.db` (also `results/task1_v2/mlflow.db`, `results/task4/mlflow.db`).
+
+## 7. Links
+Repository: https://github.com/hasannaveed/GenAI-A1 · Demo video: https://youtu.be/1x1cN1sYOV8
