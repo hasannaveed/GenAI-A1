@@ -28,7 +28,7 @@ for exp in cl.search_experiments():
             continue
         groups = {}
         for k in hist:
-            g = "loss" if any(s in k for s in ("loss", "train_ce", "g_", "d_", "bal")) else ("weights" if k.startswith("wbar") else "validation")
+            g = "psnr (dB)" if "psnr" in k else ("loss" if any(s in k for s in ("loss", "train_ce", "g_", "d_", "bal")) else ("weights" if k.startswith("wbar") else "validation"))
             groups.setdefault(g, []).append(k)
         fig, axes = plt.subplots(1, len(groups), figsize=(5 * len(groups), 3.4), squeeze=False)
         for ax, (g, ks) in zip(axes[0], groups.items()):
