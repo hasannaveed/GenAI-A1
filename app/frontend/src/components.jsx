@@ -37,10 +37,10 @@ export const Segmented = ({ options, value, onChange, label }) => (
   </div>
 )
 
-export const ImagePanel = ({ title, src, caption, download }) => (
+export const ImagePanel = ({ title, src, caption, download, smooth = false }) => (
   <figure className="flex flex-col gap-2">
     <div className="aspect-square overflow-hidden rounded-xl border border-line bg-black/40">
-      {src ? <img src={src} alt={title} className="h-full w-full object-contain pixelated" /> : (
+      {src ? <img src={src} alt={title} className={`h-full w-full object-contain ${smooth ? '' : 'pixelated'}`} /> : (
         <div className="flex h-full items-center justify-center text-xs text-slate-500">{title}</div>
       )}
     </div>
