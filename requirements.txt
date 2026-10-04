@@ -1,0 +1,17 @@
+torch
+torchvision
+numpy
+pillow
+scikit-learn
+optuna
+mlflow
+onnx
+onnxruntime
+onnxscript
+pytorch-msssim
+matplotlib
+seaborn
+fastapi
+uvicorn[standard]
+python-multipart
+pytest
