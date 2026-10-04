@@ -188,38 +188,39 @@ def save_json(obj, name):
 
 
 # ----------------------------------------------------------------------------- Task 1
-def stage_t1():
-    experiment("task1_universal_dae")
-    nt, ne, nf = ctx["b"]["t1"]
+def stage_t1(tag="", latents=(8, 16, 32, 64), budget=None):
+    """tag: suffix for all names (e.g. '_v2') so a rerun with a different search space never overwrites run 1."""
+    experiment("task1_universal_dae" + tag)
+    nt, ne, nf = budget or ctx["b"]["t1"]
 
     def space(t):
         return {"lr": t.suggest_float("lr", 1e-4, 3e-3, log=True), "bs": t.suggest_categorical("bs", [16, 32, 64]),
-                "latent": t.suggest_categorical("latent", [8, 16, 32, 64]), "base": t.suggest_categorical("base", [16, 32, 48]),
+                "latent": t.suggest_categorical("latent", list(latents)), "base": t.suggest_categorical("base", [16, 32, 48]),
                 "dropout": t.suggest_float("dropout", 0.0, 0.3), "alpha": t.suggest_float("alpha", 0.5, 0.95)}
 
     def objective(trial):
         p = space(trial)
-        with mlflow.start_run(run_name=f"t1_trial_{trial.number}"):
+        with mlflow.start_run(run_name=f"t1{tag}_trial_{trial.number}"):
             mlflow.log_params(p); mlflow.set_tag("stage", "optuna")
             _, best = fit_dae(p, ne, trial=trial)
             mlflow.log_metric("best_val_obj", best[0])
         return best[0]
 
-    info = run_study("task1_dae", objective, nt)
+    info = run_study("task1_dae" + tag, objective, nt)
     p = info["best_params"]
-    with mlflow.start_run(run_name="t1_final"):
+    with mlflow.start_run(run_name="t1" + tag + "_final"):
         mlflow.log_params(p); mlflow.log_param("epochs", nf); mlflow.set_tag("stage", "final")
-        t0 = time.time(); m, best = fit_dae(p, nf, save=f"{OUT}/ckpt/task1_dae.pt")
+        t0 = time.time(); m, best = fit_dae(p, nf, save=f"{OUT}/ckpt/task1_dae{tag}.pt")
         mlflow.log_metric("train_seconds", time.time() - t0)
-        m = load_dae(f"{OUT}/ckpt/task1_dae.pt")
+        m = load_dae(f"{OUT}/ckpt/task1_dae{tag}.pt")
         res = run_manifest(lambda x: m(x), test_loader())
-        rows = summarize(res); save_json(rows, "task1_test_results")
+        rows = summarize(res); save_json(rows, "task1_test_results" + tag)
         mlflow.log_metrics({"test_psnr": rows[-1]["psnr"], "test_ssim": rows[-1]["ssim"], "test_l1": rows[-1]["l1"]})
-        rep, fail = fig_example_sets(res, lambda x, c: (m(x),), "task1")
+        rep, fail = fig_example_sets(res, lambda x, c: (m(x),), "task1" + tag)
         save_json({"examples": rep, "failures": fail, "params": p, "n_params": sum(q.numel() for q in m.parameters()),
-                   "latent_values": p["latent"] * 64, "input_values": 3 * S * S}, "task1_meta")
-        diff = export_onnx(m, f"{OUT}/onnx/universal_dae.onnx", (torch.rand(2, 3, S, S),), ["image"], ["restored"])
-        mlflow.log_metric("onnx_max_abs_diff", diff); save_json({"onnx_max_abs_diff": diff}, "task1_onnx")
+                   "latent_values": p["latent"] * 64, "input_values": 3 * S * S}, "task1_meta" + tag)
+        diff = export_onnx(m, f"{OUT}/onnx/universal_dae{tag}.onnx", (torch.rand(2, 3, S, S),), ["image"], ["restored"])
+        mlflow.log_metric("onnx_max_abs_diff", diff); save_json({"onnx_max_abs_diff": diff}, "task1_onnx" + tag)
         mlflow.log_artifacts(f"{OUT}/figs", "figs"); mlflow.log_artifacts(f"{OUT}/results", "results")
         log("T1 test", rows[-1], "onnx diff", diff)
 
@@ -485,9 +486,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pets", required=True); ap.add_argument("--out", default="out")
     ap.add_argument("--stages", default="t1,t2cls,t2spec,t3"); ap.add_argument("--budget", default="std", choices=BUDGETS)
+    ap.add_argument("--t1_tag", default=""); ap.add_argument("--t1_latents", default="8,16,32,64")
+    ap.add_argument("--t1_budget", default="", help="trials,trial_epochs,final_epochs override for Task 1")
     a = ap.parse_args()
     setup(a)
-    fns = {"t1": stage_t1, "t2cls": stage_t2cls, "t2spec": stage_t2spec, "t2eval": stage_t2eval, "t3": stage_t3}
+    fns = {"t1": lambda: stage_t1(a.t1_tag, tuple(int(v) for v in a.t1_latents.split(",")), tuple(int(v) for v in a.t1_budget.split(",")) if a.t1_budget else None), "t2cls": stage_t2cls, "t2spec": stage_t2spec, "t2eval": stage_t2eval, "t3": stage_t3}
     for s in a.stages.split(","):
         log("=== stage", s); fns[s]()
 
