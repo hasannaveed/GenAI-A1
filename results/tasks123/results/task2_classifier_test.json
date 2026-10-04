@@ -1,0 +1,80 @@
+{
+  "report": {
+    "clean": {
+      "precision": 0.9197956577266923,
+      "recall": 0.9814663396020714,
+      "f1-score": 0.9496308016877637,
+      "support": 3669.0
+    },
+    "salt_pepper": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 11007.0
+    },
+    "blur": {
+      "precision": 0.9937703141928494,
+      "recall": 1.0,
+      "f1-score": 0.99687542453471,
+      "support": 11007.0
+    },
+    "occlusion": {
+      "precision": 0.9996258885147774,
+      "recall": 0.9710184428091214,
+      "f1-score": 0.9851145214065165,
+      "support": 11007.0
+    },
+    "accuracy": 0.9894521668029436,
+    "macro avg": {
+      "precision": 0.9782979651085798,
+      "recall": 0.9881211956027982,
+      "f1-score": 0.9829051869072476,
+      "support": 36690.0
+    },
+    "weighted avg": {
+      "precision": 0.9899984265849573,
+      "recall": 0.9894521668029436,
+      "f1-score": 0.9895600639511443,
+      "support": 36690.0
+    }
+  },
+  "accuracy": 0.9894521668029436,
+  "confusion_normalized": [
+    [
+      0.9814663396020714,
+      0.0,
+      0.01744344508040338,
+      0.0010902153175252113
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.02852730080857636,
+      0.0,
+      0.00045425638230217136,
+      0.9710184428091214
+    ]
+  ],
+  "recall_by_level": {
+    "clean/none": 0.9814663396020714,
+    "salt_pepper/low": 1.0,
+    "salt_pepper/medium": 1.0,
+    "salt_pepper/high": 1.0,
+    "blur/low": 1.0,
+    "blur/medium": 1.0,
+    "blur/high": 1.0,
+    "occlusion/low": 0.914418097574271,
+    "occlusion/medium": 0.9986372308530935,
+    "occlusion/high": 1.0
+  }
+}

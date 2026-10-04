@@ -19,7 +19,17 @@ def write(name, lines):
     open(os.path.join(OUT, name + ".tex"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
 
 
+def with_corrupted(rows):
+    """Add a 'corrupted (mean)' row = n-weighted mean over the three corruption types (clean images excluded: their
+    PSNR is capped at 100 dB for identical images and would dominate any aggregate that includes them)."""
+    sel = [r for r in rows if r["severity"] == "all" and r["condition"] not in ("ALL", "clean")] or [r for r in rows if r["condition"] == "salt_pepper" and r["severity"] == "all"]
+    n = sum(r["n"] for r in sel)
+    agg = {k: sum(r[k] * r["n"] for r in sel) / n for k in ("psnr", "ssim", "l1", "input_psnr")}
+    return [r for r in rows if r["condition"] != "ALL"] + [{"condition": "corrupted (mean)", "severity": "all", "n": n, **agg}]
+
+
 def results_table(name, rows, caption_cols=("psnr", "ssim", "l1")):
+    rows = with_corrupted(rows)
     L = [r"\begin{tabular}{llrrrr}", r"\toprule", r"Condition & Severity & PSNR (dB) & SSIM & L1 & Input PSNR \\", r"\midrule"]
     for r in rows:
         if r["severity"] == "all" and r["condition"] != "ALL" and r["condition"] != "clean":
@@ -77,12 +87,12 @@ if exists(T, "task1_test_results.json") and exists(T, "task2_routing_results.jso
         sets.append(("T1 universal (v2)", J("task1_v2", "results", "task1_test_results_v2.json")))
     rr = J(T, "task2_routing_results.json")
     sets += [("T2 hard (oracle)", rr["oracle"]), ("T2 hard (predicted)", rr["predicted"]), ("T3 soft MoE", J(T, "task3_test_results.json"))]
-    conds = ["clean", "salt_pepper", "blur", "occlusion", "ALL"]
+    conds = ["clean", "salt_pepper", "blur", "occlusion", "corrupted (mean)"]
     L = [r"\begin{tabular}{l" + "r" * len(conds) + "}", r"\toprule", "System & " + " & ".join(esc(c) for c in conds) + r" \\", r"\midrule"]
     for name, rows in sets:
         vals = []
         for c in conds:
-            row = next(r for r in (rows or J(T, "task1_test_results.json")) if r["condition"] == c and r["severity"] in ("all", "none"))
+            row = next(r for r in with_corrupted(rows or J(T, "task1_test_results.json")) if r["condition"] == c and r["severity"] in ("all", "none"))
             vals.append(f"{row['input_psnr']:.2f}" if rows is None else f"{row['psnr']:.2f}")
         L.append(f"{name} & " + " & ".join(vals) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}"]

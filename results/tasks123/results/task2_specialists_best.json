@@ -1,0 +1,13 @@
+{
+  "best_params": {
+    "lr": 0.00024112898115291975,
+    "bs": 16,
+    "latent": 64,
+    "base": 32,
+    "alpha": 0.7690549904649883
+  },
+  "best_value": 0.2334570437669754,
+  "n_trials": 8,
+  "n_complete": 4,
+  "n_pruned": 4
+}

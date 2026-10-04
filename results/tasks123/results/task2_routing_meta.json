@@ -1,0 +1,11 @@
+{
+  "n_misrouted": 387,
+  "misrouted_rate": 0.01054783319705642,
+  "failure_rows": [
+    11430,
+    7060,
+    10510,
+    33850
+  ],
+  "mean_psnr_drop_when_misrouted": 13.578672409057617
+}

@@ -148,8 +148,8 @@ def health():
 @app.post("/api/restore/universal")
 async def restore_universal(file: UploadFile = File(...), corruption: str = Form("none"), severity: str = Form("medium"),
                             seed: int | None = Form(None), pre_corrupted: bool = Form(False)):
-    sess = session("universal")
     clean, x, cfg = await prepare(file, corruption, severity, seed, pre_corrupted)
+    sess = session("universal")
     t0 = time.perf_counter()
     out = sess.run(None, {"image": nchw(x)})[0]
     ms = (time.perf_counter() - t0) * 1000
@@ -159,8 +159,8 @@ async def restore_universal(file: UploadFile = File(...), corruption: str = Form
 @app.post("/api/restore/hard")
 async def restore_hard(file: UploadFile = File(...), corruption: str = Form("none"), severity: str = Form("medium"),
                        seed: int | None = Form(None), pre_corrupted: bool = Form(False)):
-    clf = session("classifier")
     clean, x, cfg = await prepare(file, corruption, severity, seed, pre_corrupted)
+    clf = session("classifier")
     t0 = time.perf_counter()
     probs = clf.run(None, {"image": nchw(x)})[0][0]
     r = int(np.argmax(probs))
@@ -176,8 +176,8 @@ async def restore_hard(file: UploadFile = File(...), corruption: str = Form("non
 @app.post("/api/restore/soft")
 async def restore_soft(file: UploadFile = File(...), corruption: str = Form("none"), severity: str = Form("medium"),
                        seed: int | None = Form(None), pre_corrupted: bool = Form(False)):
-    sess = session("soft_moe")
     clean, x, cfg = await prepare(file, corruption, severity, seed, pre_corrupted)
+    sess = session("soft_moe")
     t0 = time.perf_counter()
     out, w = sess.run(None, {"image": nchw(x)})
     ms = (time.perf_counter() - t0) * 1000
@@ -192,8 +192,8 @@ async def restore_soft(file: UploadFile = File(...), corruption: str = Form("non
 async def sketch(file: UploadFile = File(...), style: int = Form(0)):
     if style not in (0, 1, 2):
         raise HTTPException(422, "style must be 0, 1 or 2 (Style 1-3).")
-    sess = session("generator")
     photo = await read_image(file)
+    sess = session("generator")
     t0 = time.perf_counter()
     out = sess.run(None, {"photo": nchw(photo * 2 - 1), "style": np.array([style], dtype=np.int64)})[0]
     ms = (time.perf_counter() - t0) * 1000

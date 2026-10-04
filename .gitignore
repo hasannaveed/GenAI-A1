@@ -13,3 +13,7 @@ node_modules/
 dist/
 *.db
 data/devmodels/
+models/*.onnx
+results/**/ckpt/
+results/**/onnx/
+!results/**/mlflow.db
