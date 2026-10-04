@@ -1,0 +1,16 @@
+# One command:  docker compose up --build      ->  open http://localhost:8080
+services:
+  backend:
+    build: ./app/backend
+    environment:
+      MODELS_DIR: /models
+    volumes:
+      - ./models:/models:ro        # trained ONNX files (see README for download / training instructions)
+    restart: unless-stopped
+  frontend:
+    build: ./app/frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
