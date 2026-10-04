@@ -1,0 +1,14 @@
+docs/oxford-iiit-pet/
+docs/FS2K/
+data/
+mlruns/
+mlartifacts/
+wandb/
+checkpoints/
+*.pt
+*.pth
+__pycache__/
+.venv/
+node_modules/
+dist/
+*.db
