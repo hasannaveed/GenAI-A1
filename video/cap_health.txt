@@ -1,0 +1,1 @@
+{"status":"ok","models_dir":"/models","models":{"universal":true,"classifier":true,"soft_moe":true,"generator":true,"expert_0":true,"expert_1":true,"expert_2":true},"providers":["AzureExecutionProvider","CPUExecutionProvider"]}

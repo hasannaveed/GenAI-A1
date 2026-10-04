@@ -1,0 +1,53 @@
+{
+  "voice": "am_adam",
+  "speed": 1.0,
+  "scenes": [
+    {"id": "title", "kind": "slide", "sentences": [
+      "Hello, I am Muhammad Hasan Naveed, roll number twenty three I zero seven nine seven. This is the demonstration of my Generative AI assignment one.",
+      "It contains four trained systems: universal image restoration, hard routed restoration, a soft mixture of experts, and a style conditioned face to sketch GAN, all served from one containerised web application."
+    ]},
+    {"id": "startup", "kind": "terminal", "sentences": [
+      "First, the startup. Everything runs from a single command: docker compose up, with build.",
+      "Docker builds the FastAPI backend and the React frontend containers, and mounts the seven trained ONNX models read only.",
+      "The health endpoint reports status okay, with all seven models found. The application is now available on localhost, port eight zero eight zero."
+    ]},
+    {"id": "universal", "kind": "page", "sentences": [
+      "This is the Universal Restoration workspace. I upload a new image that the model has never seen.",
+      "Corruption is applied at run time by the backend, using the same definitions as in training. I choose salt and pepper noise at high severity.",
+      "The page shows the clean image, the corrupted model input, the restored output and an absolute error map, together with the corruption settings, the random seed and the inference time in milliseconds.",
+      "Now Gaussian blur at medium severity. For blur, the restored image has a lower PSNR than the input, which is a limitation of a compressed latent that I discuss in the report.",
+      "And occlusion at high severity, with three black rectangles covering about thirty five percent of the image.",
+      "The restored image can be downloaded directly with this link.",
+      "I can also upload an image that is already corrupted, and the model restores it without any reference image."
+    ]},
+    {"id": "hard", "kind": "page", "sentences": [
+      "Next, hard routed restoration. A classifier first predicts the corruption type, and then exactly one specialist autoencoder restores the image.",
+      "For a clean image, the classifier selects the identity bypass, so the image is returned unchanged.",
+      "For salt and pepper noise, the classifier gives almost all of the probability to that class, and the salt and pepper specialist is invoked.",
+      "The four class probabilities, the predicted corruption and the selected expert are all displayed. Occlusion is routed to the occlusion specialist in the same way."
+    ]},
+    {"id": "soft", "kind": "page", "sentences": [
+      "Third, the soft mixture of experts. Instead of choosing one expert, the gate assigns a weight to the identity branch and to each expert, and the output is their weighted sum.",
+      "With low severity blur, the weight is split between the identity branch and the blur expert.",
+      "With high severity blur, the blur expert dominates.",
+      "Salt and pepper noise shows the same pattern. The bars show all four routing weights, and the strongest contributors are highlighted."
+    ]},
+    {"id": "sketch", "kind": "page", "sentences": [
+      "Finally, the face to sketch generator: a conditional GAN with a U-Net generator and a PatchGAN discriminator. I upload a photograph of a person.",
+      "The three styles are categorical conditions, learned as embeddings. This is style one.",
+      "Style two draws darker, denser strokes.",
+      "And this is style three.",
+      "The original photograph and the generated sketch are shown side by side with the inference time, and the result can be downloaded as a PNG. The webcam button captures a photograph from the camera in the same way."
+    ]},
+    {"id": "tracking", "kind": "page", "sentences": [
+      "All experiments are tracked with MLflow. These are the experiments of the tasks.",
+      "Each Optuna trial is stored as a separate run with its parameters and validation metrics, followed by the final training run.",
+      "Opening the final run shows its parameters, and the logged metrics for every epoch."
+    ]},
+    {"id": "results", "kind": "slide", "sentences": [
+      "Quantitatively, on the thirty six thousand test samples, the classifier reaches ninety eight point nine percent accuracy, and corrupted images improve from nineteen point three to between twenty one and twenty two decibels.",
+      "The universal model is nearly as good as hard routing, so routing helps mainly through the clean bypass. The soft mixture is best on blur and in SSIM. The GAN produces recognisable, style dependent sketches, but under represents dense hair texture.",
+      "All code, the Docker setup and the report are in the GitHub repository. Thank you for watching."
+    ]}
+  ]
+}

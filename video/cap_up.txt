@@ -1,0 +1,147 @@
+ Image genai-a1-backend Building 
+ Image genai-a1-frontend Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.17kB done
+#1 DONE 0.0s
+
+#2 [frontend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 293B done
+#2 DONE 0.0s
+
+#3 [backend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 436B done
+#3 DONE 0.0s
+
+#4 [backend internal] load metadata for docker.io/library/python:3.11-slim
+#4 ...
+
+#5 [auth] library/python:pull token for registry-1.docker.io
+#5 DONE 0.0s
+
+#6 [auth] library/nginx:pull token for registry-1.docker.io
+#6 DONE 0.0s
+
+#7 [auth] library/node:pull token for registry-1.docker.io
+#7 DONE 0.0s
+
+#8 [frontend internal] load metadata for docker.io/library/node:22-alpine
+#8 ...
+
+#4 [backend internal] load metadata for docker.io/library/python:3.11-slim
+#4 DONE 2.3s
+
+#9 [backend internal] load .dockerignore
+#9 transferring context: 64B done
+#9 DONE 0.0s
+
+#10 [frontend internal] load metadata for docker.io/library/nginx:1.27-alpine
+#10 DONE 2.3s
+
+#11 [backend internal] load build context
+#11 transferring context: 184B done
+#11 DONE 0.0s
+
+#8 [frontend internal] load metadata for docker.io/library/node:22-alpine
+#8 DONE 2.4s
+
+#12 [backend 1/5] FROM docker.io/library/python:3.11-slim@sha256:bab1b7ef4b450c81002278d035eff85ebe394ae94df904f7a3ba14f7e16e487b
+#12 resolve docker.io/library/python:3.11-slim@sha256:bab1b7ef4b450c81002278d035eff85ebe394ae94df904f7a3ba14f7e16e487b 0.0s done
+#12 DONE 0.0s
+
+#13 [backend 4/5] RUN pip install --no-cache-dir -r requirements.txt
+#13 CACHED
+
+#14 [backend 2/5] WORKDIR /srv
+#14 CACHED
+
+#15 [backend 3/5] COPY requirements.txt .
+#15 CACHED
+
+#16 [backend 5/5] COPY app ./app
+#16 CACHED
+
+#17 [backend] exporting to image
+#17 exporting layers
+#17 ...
+
+#18 [frontend internal] load .dockerignore
+#18 transferring context: 58B done
+#18 DONE 0.1s
+
+#19 [frontend internal] load build context
+#19 DONE 0.0s
+
+#17 [backend] exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:6206daaee461eda8dc760e41a79f0bc9b5bb504ea24ff3a81acd7ea62c2ace3f done
+#17 exporting config sha256:c28c9ceb84fea70bf7e8dd7aa8e78ff9ad8504865be0d0ed246b27e4344730f3 done
+#17 exporting attestation manifest sha256:83f30ee558190da0755eb763f30ea8ff6aa97c48a9b3b8ce9300cca38921cf21 0.1s done
+#17 exporting manifest list sha256:57ba5d1c91b18ba07f899372eff0d1a0982906a28282caa9ee2d089e26559241
+#17 exporting manifest list sha256:57ba5d1c91b18ba07f899372eff0d1a0982906a28282caa9ee2d089e26559241 0.0s done
+#17 naming to docker.io/library/genai-a1-backend:latest 0.0s done
+#17 unpacking to docker.io/library/genai-a1-backend:latest done
+#17 DONE 0.2s
+
+#20 [frontend stage-1 1/3] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#20 resolve docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 0.1s done
+#20 DONE 0.1s
+
+#21 [frontend build 1/6] FROM docker.io/library/node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402
+#21 resolve docker.io/library/node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 0.1s done
+#21 DONE 0.1s
+
+#19 [frontend internal] load build context
+#19 transferring context: 1.05kB 0.0s done
+#19 DONE 0.1s
+
+#22 [frontend build 5/6] COPY . .
+#22 CACHED
+
+#23 [frontend build 2/6] WORKDIR /web
+#23 CACHED
+
+#24 [frontend build 3/6] COPY package*.json ./
+#24 CACHED
+
+#25 [frontend build 6/6] RUN npm run build
+#25 CACHED
+
+#26 [frontend stage-1 2/3] COPY nginx.conf /etc/nginx/conf.d/default.conf
+#26 CACHED
+
+#27 [frontend build 4/6] RUN npm ci --no-audit --no-fund
+#27 CACHED
+
+#28 [frontend stage-1 3/3] COPY --from=build /web/dist /usr/share/nginx/html
+#28 CACHED
+
+#29 [frontend] exporting to image
+#29 exporting layers done
+#29 exporting manifest sha256:900fe062a79551e5931e56ba5620dea32fbf38218ce07974ad59d4ce4280bf1a done
+#29 exporting config sha256:825260885feeb0659bf9d69fed63551b683d35eabf7e8cbcde32553a3865bbfe done
+#29 exporting attestation manifest sha256:d21d994343358f6ecf4e34bf10fd44b9ba5edfec740b59bcdcacc91364d093eb 0.1s done
+#29 exporting manifest list sha256:559cbc3ac39a193aba93005dcf2075afe906761f16b434f9a586e4e2de0d8b28
+#29 exporting manifest list sha256:559cbc3ac39a193aba93005dcf2075afe906761f16b434f9a586e4e2de0d8b28 0.0s done
+#29 naming to docker.io/library/genai-a1-frontend:latest 0.0s done
+#29 unpacking to docker.io/library/genai-a1-frontend:latest 0.0s done
+#29 DONE 0.2s
+
+#30 [backend] resolving provenance for metadata file
+#30 DONE 0.0s
+
+#31 [frontend] resolving provenance for metadata file
+#31 DONE 0.0s
+ Image genai-a1-backend Built 
+ Image genai-a1-frontend Built 
+ Network genai-a1_default Creating 
+ Network genai-a1_default Creating 
+ Network genai-a1_default Created 
+ Network genai-a1_default Created 
+ Container genai-a1-backend-1 Creating 
+ Container genai-a1-backend-1 Created 
+ Container genai-a1-frontend-1 Creating 
+ Container genai-a1-frontend-1 Created 
+ Container genai-a1-backend-1 Starting 
+ Container genai-a1-backend-1 Started 
+ Container genai-a1-frontend-1 Starting 
+ Container genai-a1-frontend-1 Started 

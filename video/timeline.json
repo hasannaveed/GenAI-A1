@@ -1,0 +1,286 @@
+{
+ "total": 334.202,
+ "scenes": [
+  {
+   "id": "title",
+   "kind": "slide",
+   "start": 0,
+   "duration": 27.281,
+   "sents": [
+    {
+     "i": 0,
+     "text": "Hello, I am Muhammad Hasan Naveed, roll number twenty three I zero seven nine seven. This is the demonstration of my Generative AI assignment one.",
+     "t": 0.5,
+     "d": 9.536,
+     "audio": "audio/title_0.wav"
+    },
+    {
+     "i": 1,
+     "text": "It contains four trained systems: universal image restoration, hard routed restoration, a soft mixture of experts, and a style conditioned face to sketch GAN, all served from one containerised web application.",
+     "t": 11.436,
+     "d": 13.845,
+     "audio": "audio/title_1.wav"
+    }
+   ]
+  },
+  {
+   "id": "startup",
+   "kind": "terminal",
+   "start": 27.281,
+   "duration": 30.937,
+   "sents": [
+    {
+     "i": 0,
+     "text": "First, the startup. Everything runs from a single command: docker compose up, with build.",
+     "t": 0.5,
+     "d": 5.141,
+     "audio": "audio/startup_0.wav"
+    },
+    {
+     "i": 1,
+     "text": "Docker builds the FastAPI backend and the React frontend containers, and mounts the seven trained ONNX models read only.",
+     "t": 8.241,
+     "d": 7.829,
+     "audio": "audio/startup_1.wav"
+    },
+    {
+     "i": 2,
+     "text": "The health endpoint reports status okay, with all seven models found. The application is now available on localhost, port eight zero eight zero.",
+     "t": 18.671,
+     "d": 9.067,
+     "audio": "audio/startup_2.wav"
+    }
+   ]
+  },
+  {
+   "id": "universal",
+   "kind": "page",
+   "start": 58.218,
+   "duration": 74.636,
+   "sents": [
+    {
+     "i": 0,
+     "text": "This is the Universal Restoration workspace. I upload a new image that the model has never seen.",
+     "t": 0.5,
+     "d": 5.675,
+     "audio": "audio/universal_0.wav"
+    },
+    {
+     "i": 1,
+     "text": "Corruption is applied at run time by the backend, using the same definitions as in training. I choose salt and pepper noise at high severity.",
+     "t": 9.375,
+     "d": 8.555,
+     "audio": "audio/universal_1.wav"
+    },
+    {
+     "i": 2,
+     "text": "The page shows the clean image, the corrupted model input, the restored output and an absolute error map, together with the corruption settings, the random seed and the inference time in milliseconds.",
+     "t": 21.129,
+     "d": 11.008,
+     "audio": "audio/universal_2.wav"
+    },
+    {
+     "i": 3,
+     "text": "Now Gaussian blur at medium severity. For blur, the restored image has a lower PSNR than the input, which is a limitation of a compressed latent that I discuss in the report.",
+     "t": 35.337,
+     "d": 10.709,
+     "audio": "audio/universal_3.wav"
+    },
+    {
+     "i": 4,
+     "text": "And occlusion at high severity, with three black rectangles covering about thirty five percent of the image.",
+     "t": 49.247,
+     "d": 6.037,
+     "audio": "audio/universal_4.wav"
+    },
+    {
+     "i": 5,
+     "text": "The restored image can be downloaded directly with this link.",
+     "t": 58.484,
+     "d": 3.179,
+     "audio": "audio/universal_5.wav"
+    },
+    {
+     "i": 6,
+     "text": "I can also upload an image that is already corrupted, and the model restores it without any reference image.",
+     "t": 64.863,
+     "d": 5.973,
+     "audio": "audio/universal_6.wav"
+    }
+   ]
+  },
+  {
+   "id": "hard",
+   "kind": "page",
+   "start": 132.854,
+   "duration": 46.284,
+   "sents": [
+    {
+     "i": 0,
+     "text": "Next, hard routed restoration. A classifier first predicts the corruption type, and then exactly one specialist autoencoder restores the image.",
+     "t": 0.5,
+     "d": 9.045,
+     "audio": "audio/hard_0.wav"
+    },
+    {
+     "i": 1,
+     "text": "For a clean image, the classifier selects the identity bypass, so the image is returned unchanged.",
+     "t": 12.745,
+     "d": 6.101,
+     "audio": "audio/hard_1.wav"
+    },
+    {
+     "i": 2,
+     "text": "For salt and pepper noise, the classifier gives almost all of the probability to that class, and the salt and pepper specialist is invoked.",
+     "t": 22.047,
+     "d": 7.851,
+     "audio": "audio/hard_2.wav"
+    },
+    {
+     "i": 3,
+     "text": "The four class probabilities, the predicted corruption and the selected expert are all displayed. Occlusion is routed to the occlusion specialist in the same way.",
+     "t": 33.097,
+     "d": 9.387,
+     "audio": "audio/hard_3.wav"
+    }
+   ]
+  },
+  {
+   "id": "soft",
+   "kind": "page",
+   "start": 179.138,
+   "duration": 39.031,
+   "sents": [
+    {
+     "i": 0,
+     "text": "Third, the soft mixture of experts. Instead of choosing one expert, the gate assigns a weight to the identity branch and to each expert, and the output is their weighted sum.",
+     "t": 0.5,
+     "d": 9.877,
+     "audio": "audio/soft_0.wav"
+    },
+    {
+     "i": 1,
+     "text": "With low severity blur, the weight is split between the identity branch and the blur expert.",
+     "t": 13.577,
+     "d": 4.971,
+     "audio": "audio/soft_1.wav"
+    },
+    {
+     "i": 2,
+     "text": "With high severity blur, the blur expert dominates.",
+     "t": 21.748,
+     "d": 3.008,
+     "audio": "audio/soft_2.wav"
+    },
+    {
+     "i": 3,
+     "text": "Salt and pepper noise shows the same pattern. The bars show all four routing weights, and the strongest contributors are highlighted.",
+     "t": 27.956,
+     "d": 7.275,
+     "audio": "audio/soft_3.wav"
+    }
+   ]
+  },
+  {
+   "id": "sketch",
+   "kind": "page",
+   "start": 218.169,
+   "duration": 49.644,
+   "sents": [
+    {
+     "i": 0,
+     "text": "Finally, the face to sketch generator: a conditional GAN with a U-Net generator and a PatchGAN discriminator. I upload a photograph of a person.",
+     "t": 0.5,
+     "d": 9.344,
+     "audio": "audio/sketch_0.wav"
+    },
+    {
+     "i": 1,
+     "text": "The three styles are categorical conditions, learned as embeddings. This is style one.",
+     "t": 13.044,
+     "d": 4.928,
+     "audio": "audio/sketch_1.wav"
+    },
+    {
+     "i": 2,
+     "text": "Style two draws darker, denser strokes.",
+     "t": 21.172,
+     "d": 2.325,
+     "audio": "audio/sketch_2.wav"
+    },
+    {
+     "i": 3,
+     "text": "And this is style three.",
+     "t": 27.172,
+     "d": 1.323,
+     "audio": "audio/sketch_3.wav"
+    },
+    {
+     "i": 4,
+     "text": "The original photograph and the generated sketch are shown side by side with the inference time, and the result can be downloaded as a PNG. The webcam button captures a photograph from the camera in the same way.",
+     "t": 33.172,
+     "d": 12.672,
+     "audio": "audio/sketch_4.wav"
+    }
+   ]
+  },
+  {
+   "id": "tracking",
+   "kind": "page",
+   "start": 267.813,
+   "duration": 27.276,
+   "sents": [
+    {
+     "i": 0,
+     "text": "All experiments are tracked with MLflow. These are the experiments of the tasks.",
+     "t": 0.5,
+     "d": 4.608,
+     "audio": "audio/tracking_0.wav"
+    },
+    {
+     "i": 1,
+     "text": "Each Optuna trial is stored as a separate run with its parameters and validation metrics, followed by the final training run.",
+     "t": 8.308,
+     "d": 7.232,
+     "audio": "audio/tracking_1.wav"
+    },
+    {
+     "i": 2,
+     "text": "Opening the final run shows its parameters, and the logged metrics for every epoch.",
+     "t": 18.74,
+     "d": 4.736,
+     "audio": "audio/tracking_2.wav"
+    }
+   ]
+  },
+  {
+   "id": "results",
+   "kind": "slide",
+   "start": 295.089,
+   "duration": 39.113,
+   "sents": [
+    {
+     "i": 0,
+     "text": "Quantitatively, on the thirty six thousand test samples, the classifier reaches ninety eight point nine percent accuracy, and corrupted images improve from nineteen point three to between twenty one and twenty two decibels.",
+     "t": 0.5,
+     "d": 12.693,
+     "audio": "audio/results_0.wav"
+    },
+    {
+     "i": 1,
+     "text": "The universal model is nearly as good as hard routing, so routing helps mainly through the clean bypass. The soft mixture is best on blur and in SSIM. The GAN produces recognisable, style dependent sketches, but under represents dense hair texture.",
+     "t": 14.593,
+     "d": 15.659,
+     "audio": "audio/results_1.wav"
+    },
+    {
+     "i": 2,
+     "text": "All code, the Docker setup and the report are in the GitHub repository. Thank you for watching.",
+     "t": 31.652,
+     "d": 5.461,
+     "audio": "audio/results_2.wav"
+    }
+   ]
+  }
+ ]
+}

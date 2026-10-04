@@ -1,0 +1,13 @@
+node_modules/
+frames_*/
+clips/
+audio/*.wav
+downloads/
+demo/clips/
+demo/audio/
+demo/snapshots/
+demo/node_modules/
+*.mp4
+*.webm
+test_*
+sheet_*

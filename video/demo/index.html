@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:'Consolas';src:local('Consolas')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#0b1020}
+#root{position:relative;width:100%;height:100%;font-family:system-ui,'Segoe UI',sans-serif;color:#e8ecf8}
+.vid{position:absolute;left:96px;top:0;width:1728px;height:972px;object-fit:contain;z-index:1}
+.band{position:absolute;left:0;top:972px;width:1920px;height:108px;background:#070b1a;z-index:2}
+.slide{background:radial-gradient(1200px 700px at 20% 10%,#1a2750 0%,#0b1020 60%);z-index:1}
+.lab{z-index:6;pointer-events:none}
+.pill{position:absolute;left:50%;top:26px;transform:translateX(-50%);background:rgba(108,140,255,.92);color:#0b1020;font-weight:700;font-size:26px;padding:10px 30px;border-radius:999px;white-space:nowrap;letter-spacing:.2px}
+.capw{z-index:10;pointer-events:none}
+.capw .t{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:1780px;text-align:center;color:#fff;font-weight:600;font-size:30px;line-height:1.25;padding:6px 20px}
+.tt-wrap{position:absolute;left:140px;top:150px;width:1640px}
+.tt-h{font-size:92px;font-weight:800;letter-spacing:-2px;background:linear-gradient(90deg,#fff,#9db2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tt-s{margin-top:18px;font-size:40px;color:#b8c3e6}
+.tt-n{margin-top:26px;font-size:34px;color:#38e1c0;font-weight:600}
+.tt-cards{margin-top:120px;display:flex;gap:26px}
+.tcard{flex:1;background:#121a2f;border:1px solid #2b3d78;border-radius:22px;padding:32px 28px;min-height:230px}
+.tnum{width:54px;height:54px;border-radius:50%;background:#6c8cff;color:#0b1020;font-weight:800;font-size:30px;display:flex;align-items:center;justify-content:center}
+.tname{margin-top:22px;font-size:34px;font-weight:700}
+.tsub{margin-top:8px;font-size:25px;color:#9aa8d4}
+.term{position:absolute;left:120px;top:36px;width:1680px;height:850px;background:#0d1117;border:1px solid #30363d;border-radius:16px;overflow:hidden}
+.termbar{height:48px;background:#161b22;display:flex;align-items:center;padding:0 18px;gap:10px}
+.dot{width:15px;height:15px;border-radius:50%}.r{background:#ff5f56}.y{background:#ffbd2e}.g{background:#27c93f}
+.termtitle{margin-left:18px;color:#8b949e;font-size:20px}
+.termbody{padding:18px 26px;font-family:Consolas,monospace;font-size:22px;line-height:1.3}
+.tline{white-space:pre-wrap;word-break:break-all}.cmd{color:#7ee787;font-weight:700;margin-top:10px}.out{color:#c9d1d9}.json{color:#79c0ff;font-size:17px}
+.badge{position:absolute;left:50%;top:905px;transform:translateX(-50%);background:#0f5132;color:#d1f7e2;border:1px solid #2ea66f;font-weight:700;font-size:34px;padding:16px 36px;border-radius:999px;white-space:nowrap}
+.res-wrap{position:absolute;left:130px;top:70px;width:1660px;height:860px}
+.rs-h{font-size:64px;font-weight:800;letter-spacing:-1px}
+.rs-t{position:absolute;left:0;top:130px;width:1660px}
+table{border-collapse:collapse;width:100%;font-size:31px}
+th,td{padding:20px 22px;text-align:left;border-bottom:1px solid #2b3d78}
+th{color:#9db2ff;font-size:25px;text-transform:uppercase;letter-spacing:1px}
+tr:nth-child(4) td{color:#38e1c0;font-weight:700}
+.rs-b{position:absolute;left:40px;top:150px;width:1560px;font-size:40px;line-height:1.5;color:#dbe3ff}.rs-b li{margin-bottom:34px}
+.rs-e{position:absolute;left:0;top:250px;width:1660px;text-align:center}
+.rs-e1{font-size:76px;font-weight:800;color:#9db2ff;letter-spacing:-1px}.rs-e2{margin-top:34px;font-size:48px;color:#38e1c0;font-weight:600}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="334.202" data-width="1920" data-height="1080">
+<video id="v-universal" class="clip vid" src="clips/universal.mp4" muted playsinline data-start="58.218" data-duration="74.636" data-track-index="1"></video>
+<div id="band-universal" class="clip band" data-start="58.218" data-duration="74.636" data-track-index="2"></div>
+<div id="lab-universal" class="clip lab" data-start="58.418" data-duration="74.236" data-track-index="5"><div class="pill">Task 1 · Universal Restoration</div></div>
+<video id="v-hard" class="clip vid" src="clips/hard.mp4" muted playsinline data-start="132.854" data-duration="46.284" data-track-index="1"></video>
+<div id="band-hard" class="clip band" data-start="132.854" data-duration="46.284" data-track-index="2"></div>
+<div id="lab-hard" class="clip lab" data-start="133.054" data-duration="45.884" data-track-index="5"><div class="pill">Task 2 · Hard-Routed Restoration</div></div>
+<video id="v-soft" class="clip vid" src="clips/soft.mp4" muted playsinline data-start="179.138" data-duration="39.031" data-track-index="1"></video>
+<div id="band-soft" class="clip band" data-start="179.138" data-duration="39.031" data-track-index="2"></div>
+<div id="lab-soft" class="clip lab" data-start="179.338" data-duration="38.631" data-track-index="5"><div class="pill">Task 3 · Soft Mixture-of-Experts</div></div>
+<video id="v-sketch" class="clip vid" src="clips/sketch.mp4" muted playsinline data-start="218.169" data-duration="49.644" data-track-index="1"></video>
+<div id="band-sketch" class="clip band" data-start="218.169" data-duration="49.644" data-track-index="2"></div>
+<div id="lab-sketch" class="clip lab" data-start="218.369" data-duration="49.244" data-track-index="5"><div class="pill">Task 4 · Face-to-Sketch cGAN</div></div>
+<video id="v-tracking" class="clip vid" src="clips/tracking.mp4" muted playsinline data-start="267.813" data-duration="27.276" data-track-index="1"></video>
+<div id="band-tracking" class="clip band" data-start="267.813" data-duration="27.276" data-track-index="2"></div>
+<div id="lab-tracking" class="clip lab" data-start="268.013" data-duration="26.876" data-track-index="5"><div class="pill">Experiment tracking · MLflow + Optuna</div></div>
+<div id="sc-title" class="clip slide" data-start="0" data-duration="27.281" data-track-index="1">
+  <div class="tt-wrap"><div id="tt-h" class="tt-h">Generative AI · Assignment 1</div>
+  <div id="tt-s" class="tt-s">Image restoration &amp; style-conditioned face-to-sketch generation</div>
+  <div id="tt-n" class="tt-n">Muhammad Hasan Naveed · 23I-0797</div>
+  <div class="tt-cards"><div id="tc-0" class="tcard"><div class="tnum">1</div><div class="tname">Universal restoration</div><div class="tsub">one denoising autoencoder</div></div><div id="tc-1" class="tcard"><div class="tnum">2</div><div class="tname">Hard-routed restoration</div><div class="tsub">classifier + 3 specialists</div></div><div id="tc-2" class="tcard"><div class="tnum">3</div><div class="tname">Soft mixture-of-experts</div><div class="tsub">gate + experts, trained jointly</div></div><div id="tc-3" class="tcard"><div class="tnum">4</div><div class="tname">Face-to-sketch cGAN</div><div class="tsub">U-Net + PatchGAN, 3 styles</div></div></div></div></div>
+<div id="sc-startup" class="clip slide" data-start="27.281" data-duration="30.937" data-track-index="1">
+  <div class="term"><div class="termbar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="termtitle">Terminal — real output captured from this machine (docker build-step log lines trimmed)</span></div>
+  <div class="termbody"><div id="tl-0" class="tline cmd">PS ...\GenAI-A1&gt; docker compose down</div>
+<div id="tl-1" class="tline out"> Container genai-a1-frontend-1 Removed</div>
+<div id="tl-2" class="tline out"> Container genai-a1-backend-1 Removed</div>
+<div id="tl-3" class="tline out"> Network genai-a1_default Removed</div>
+<div id="tl-4" class="tline cmd">PS ...\GenAI-A1&gt; docker compose up -d --build</div>
+<div id="tl-5" class="tline out"> Image genai-a1-backend Building</div>
+<div id="tl-6" class="tline out"> Image genai-a1-frontend Building</div>
+<div id="tl-7" class="tline out"> Image genai-a1-backend Built</div>
+<div id="tl-8" class="tline out"> Image genai-a1-frontend Built</div>
+<div id="tl-9" class="tline out"> Network genai-a1_default Creating</div>
+<div id="tl-10" class="tline out"> Network genai-a1_default Created</div>
+<div id="tl-11" class="tline out"> Container genai-a1-backend-1 Creating</div>
+<div id="tl-12" class="tline out"> Container genai-a1-backend-1 Created</div>
+<div id="tl-13" class="tline out"> Container genai-a1-frontend-1 Creating</div>
+<div id="tl-14" class="tline out"> Container genai-a1-frontend-1 Created</div>
+<div id="tl-15" class="tline out"> Container genai-a1-backend-1 Starting</div>
+<div id="tl-16" class="tline out"> Container genai-a1-backend-1 Started</div>
+<div id="tl-17" class="tline out"> Container genai-a1-frontend-1 Starting</div>
+<div id="tl-18" class="tline out"> Container genai-a1-frontend-1 Started</div>
+<div id="tl-19" class="tline cmd">PS ...\GenAI-A1&gt; curl http://localhost:8080/api/health</div>
+<div id="tl-20" class="tline json">{"status":"ok","models_dir":"/models","models":{"universal":true,"classifier":true,"soft_moe":true,"generator":true,"expert_0":true,"expert_1":true,"expert_2":true},"providers":["AzureExecutionProvider","CPUExecutionProvider"]}</div></div></div>
+  <div id="badge" class="badge">API status: ok · 7/7 models loaded · http://localhost:8080</div></div>
+<div id="sc-results" class="clip slide" data-start="295.089" data-duration="39.113" data-track-index="1">
+  <div class="res-wrap">
+   <div id="rs-h" class="rs-h">Results on the held-out test set</div>
+   <div id="rs-t" class="rs-t"><table>
+     <tr><th>System</th><th>Corrupted-image mean PSNR</th><th>Note</th></tr>
+     <tr><td>Corrupted input</td><td>19.26 dB</td><td>36,690-sample deterministic test manifest</td></tr>
+     <tr><td>Task 1 universal autoencoder</td><td>21.20 dB</td><td>bottleneck of 1,024 values</td></tr>
+     <tr><td>Task 2 hard routing (predicted)</td><td>21.27 dB</td><td>classifier accuracy 98.9 %, macro-F1 0.983</td></tr>
+     <tr><td>Task 3 soft mixture-of-experts</td><td>22.22 dB</td><td>best SSIM, best on blur (24.6 dB)</td></tr>
+     <tr><td>Task 4 cGAN (FS2K test split)</td><td colspan="2">L1 0.117 · SSIM 0.50 · three visibly different styles</td></tr></table></div>
+   <ul id="rs-b" class="rs-b"><li>Specialisation adds little over a well-trained universal model; routing's real gain is the exact clean-image bypass.</li>
+     <li>Strict-bottleneck autoencoders lose texture: on blur they score below the input; the soft mixture avoids this with its identity branch.</li>
+     <li>The cGAN under-represents dense hair texture and overfits quickly with only 899 training pairs.</li></ul>
+   <div id="rs-e" class="rs-e"><div class="rs-e1">github.com/hasannaveed/GenAI-A1</div><div class="rs-e2">Thank you for watching</div></div>
+  </div></div>
+<audio id="a-title-0" src="audio/title_0.wav" data-start="0.5" data-duration="9.536" data-volume="1" data-track-index="3"></audio>
+<div id="cap-0" class="clip capw" data-start="0.5" data-duration="10.036" data-track-index="4"><div class="t">Hello, I am Muhammad Hasan Naveed, roll number twenty three I zero seven nine seven. This is the demonstration of my Generative AI assignment one.</div></div>
+<audio id="a-title-1" src="audio/title_1.wav" data-start="11.436" data-duration="13.845" data-volume="1" data-track-index="3"></audio>
+<div id="cap-1" class="clip capw" data-start="11.436" data-duration="14.345" data-track-index="4"><div class="t">It contains four trained systems: universal image restoration, hard routed restoration, a soft mixture of experts, and a style conditioned face to sketch GAN, all served from one containerised web application.</div></div>
+<audio id="a-startup-0" src="audio/startup_0.wav" data-start="27.781" data-duration="5.141" data-volume="1" data-track-index="3"></audio>
+<div id="cap-2" class="clip capw" data-start="27.781" data-duration="5.641" data-track-index="4"><div class="t">First, the startup. Everything runs from a single command: docker compose up, with build.</div></div>
+<audio id="a-startup-1" src="audio/startup_1.wav" data-start="35.522" data-duration="7.829" data-volume="1" data-track-index="3"></audio>
+<div id="cap-3" class="clip capw" data-start="35.522" data-duration="8.329" data-track-index="4"><div class="t">Docker builds the FastAPI backend and the React frontend containers, and mounts the seven trained ONNX models read only.</div></div>
+<audio id="a-startup-2" src="audio/startup_2.wav" data-start="45.952" data-duration="9.067" data-volume="1" data-track-index="3"></audio>
+<div id="cap-4" class="clip capw" data-start="45.952" data-duration="9.567" data-track-index="4"><div class="t">The health endpoint reports status okay, with all seven models found. The application is now available on localhost, port eight zero eight zero.</div></div>
+<audio id="a-universal-0" src="audio/universal_0.wav" data-start="58.718" data-duration="5.675" data-volume="1" data-track-index="3"></audio>
+<div id="cap-5" class="clip capw" data-start="58.718" data-duration="6.175" data-track-index="4"><div class="t">This is the Universal Restoration workspace. I upload a new image that the model has never seen.</div></div>
+<audio id="a-universal-1" src="audio/universal_1.wav" data-start="67.593" data-duration="8.555" data-volume="1" data-track-index="3"></audio>
+<div id="cap-6" class="clip capw" data-start="67.593" data-duration="9.055" data-track-index="4"><div class="t">Corruption is applied at run time by the backend, using the same definitions as in training. I choose salt and pepper noise at high severity.</div></div>
+<audio id="a-universal-2" src="audio/universal_2.wav" data-start="79.347" data-duration="11.008" data-volume="1" data-track-index="3"></audio>
+<div id="cap-7" class="clip capw" data-start="79.347" data-duration="11.508" data-track-index="4"><div class="t">The page shows the clean image, the corrupted model input, the restored output and an absolute error map, together with the corruption settings, the random seed and the inference time in milliseconds.</div></div>
+<audio id="a-universal-3" src="audio/universal_3.wav" data-start="93.555" data-duration="10.709" data-volume="1" data-track-index="3"></audio>
+<div id="cap-8" class="clip capw" data-start="93.555" data-duration="11.209" data-track-index="4"><div class="t">Now Gaussian blur at medium severity. For blur, the restored image has a lower PSNR than the input, which is a limitation of a compressed latent that I discuss in the report.</div></div>
+<audio id="a-universal-4" src="audio/universal_4.wav" data-start="107.465" data-duration="6.037" data-volume="1" data-track-index="3"></audio>
+<div id="cap-9" class="clip capw" data-start="107.465" data-duration="6.537" data-track-index="4"><div class="t">And occlusion at high severity, with three black rectangles covering about thirty five percent of the image.</div></div>
+<audio id="a-universal-5" src="audio/universal_5.wav" data-start="116.702" data-duration="3.179" data-volume="1" data-track-index="3"></audio>
+<div id="cap-10" class="clip capw" data-start="116.702" data-duration="3.679" data-track-index="4"><div class="t">The restored image can be downloaded directly with this link.</div></div>
+<audio id="a-universal-6" src="audio/universal_6.wav" data-start="123.081" data-duration="5.973" data-volume="1" data-track-index="3"></audio>
+<div id="cap-11" class="clip capw" data-start="123.081" data-duration="6.473" data-track-index="4"><div class="t">I can also upload an image that is already corrupted, and the model restores it without any reference image.</div></div>
+<audio id="a-hard-0" src="audio/hard_0.wav" data-start="133.354" data-duration="9.045" data-volume="1" data-track-index="3"></audio>
+<div id="cap-12" class="clip capw" data-start="133.354" data-duration="9.545" data-track-index="4"><div class="t">Next, hard routed restoration. A classifier first predicts the corruption type, and then exactly one specialist autoencoder restores the image.</div></div>
+<audio id="a-hard-1" src="audio/hard_1.wav" data-start="145.599" data-duration="6.101" data-volume="1" data-track-index="3"></audio>
+<div id="cap-13" class="clip capw" data-start="145.599" data-duration="6.601" data-track-index="4"><div class="t">For a clean image, the classifier selects the identity bypass, so the image is returned unchanged.</div></div>
+<audio id="a-hard-2" src="audio/hard_2.wav" data-start="154.901" data-duration="7.851" data-volume="1" data-track-index="3"></audio>
+<div id="cap-14" class="clip capw" data-start="154.901" data-duration="8.351" data-track-index="4"><div class="t">For salt and pepper noise, the classifier gives almost all of the probability to that class, and the salt and pepper specialist is invoked.</div></div>
+<audio id="a-hard-3" src="audio/hard_3.wav" data-start="165.951" data-duration="9.387" data-volume="1" data-track-index="3"></audio>
+<div id="cap-15" class="clip capw" data-start="165.951" data-duration="9.887" data-track-index="4"><div class="t">The four class probabilities, the predicted corruption and the selected expert are all displayed. Occlusion is routed to the occlusion specialist in the same way.</div></div>
+<audio id="a-soft-0" src="audio/soft_0.wav" data-start="179.638" data-duration="9.877" data-volume="1" data-track-index="3"></audio>
+<div id="cap-16" class="clip capw" data-start="179.638" data-duration="10.377" data-track-index="4"><div class="t">Third, the soft mixture of experts. Instead of choosing one expert, the gate assigns a weight to the identity branch and to each expert, and the output is their weighted sum.</div></div>
+<audio id="a-soft-1" src="audio/soft_1.wav" data-start="192.715" data-duration="4.971" data-volume="1" data-track-index="3"></audio>
+<div id="cap-17" class="clip capw" data-start="192.715" data-duration="5.471" data-track-index="4"><div class="t">With low severity blur, the weight is split between the identity branch and the blur expert.</div></div>
+<audio id="a-soft-2" src="audio/soft_2.wav" data-start="200.886" data-duration="3.008" data-volume="1" data-track-index="3"></audio>
+<div id="cap-18" class="clip capw" data-start="200.886" data-duration="3.508" data-track-index="4"><div class="t">With high severity blur, the blur expert dominates.</div></div>
+<audio id="a-soft-3" src="audio/soft_3.wav" data-start="207.094" data-duration="7.275" data-volume="1" data-track-index="3"></audio>
+<div id="cap-19" class="clip capw" data-start="207.094" data-duration="7.775" data-track-index="4"><div class="t">Salt and pepper noise shows the same pattern. The bars show all four routing weights, and the strongest contributors are highlighted.</div></div>
+<audio id="a-sketch-0" src="audio/sketch_0.wav" data-start="218.669" data-duration="9.344" data-volume="1" data-track-index="3"></audio>
+<div id="cap-20" class="clip capw" data-start="218.669" data-duration="9.844" data-track-index="4"><div class="t">Finally, the face to sketch generator: a conditional GAN with a U-Net generator and a PatchGAN discriminator. I upload a photograph of a person.</div></div>
+<audio id="a-sketch-1" src="audio/sketch_1.wav" data-start="231.213" data-duration="4.928" data-volume="1" data-track-index="3"></audio>
+<div id="cap-21" class="clip capw" data-start="231.213" data-duration="5.428" data-track-index="4"><div class="t">The three styles are categorical conditions, learned as embeddings. This is style one.</div></div>
+<audio id="a-sketch-2" src="audio/sketch_2.wav" data-start="239.341" data-duration="2.325" data-volume="1" data-track-index="3"></audio>
+<div id="cap-22" class="clip capw" data-start="239.341" data-duration="2.825" data-track-index="4"><div class="t">Style two draws darker, denser strokes.</div></div>
+<audio id="a-sketch-3" src="audio/sketch_3.wav" data-start="245.341" data-duration="1.323" data-volume="1" data-track-index="3"></audio>
+<div id="cap-23" class="clip capw" data-start="245.341" data-duration="1.823" data-track-index="4"><div class="t">And this is style three.</div></div>
+<audio id="a-sketch-4" src="audio/sketch_4.wav" data-start="251.341" data-duration="12.672" data-volume="1" data-track-index="3"></audio>
+<div id="cap-24" class="clip capw" data-start="251.341" data-duration="13.172" data-track-index="4"><div class="t">The original photograph and the generated sketch are shown side by side with the inference time, and the result can be downloaded as a PNG. The webcam button captures a photograph from the camera in the same way.</div></div>
+<audio id="a-tracking-0" src="audio/tracking_0.wav" data-start="268.313" data-duration="4.608" data-volume="1" data-track-index="3"></audio>
+<div id="cap-25" class="clip capw" data-start="268.313" data-duration="5.108" data-track-index="4"><div class="t">All experiments are tracked with MLflow. These are the experiments of the tasks.</div></div>
+<audio id="a-tracking-1" src="audio/tracking_1.wav" data-start="276.121" data-duration="7.232" data-volume="1" data-track-index="3"></audio>
+<div id="cap-26" class="clip capw" data-start="276.121" data-duration="7.732" data-track-index="4"><div class="t">Each Optuna trial is stored as a separate run with its parameters and validation metrics, followed by the final training run.</div></div>
+<audio id="a-tracking-2" src="audio/tracking_2.wav" data-start="286.553" data-duration="4.736" data-volume="1" data-track-index="3"></audio>
+<div id="cap-27" class="clip capw" data-start="286.553" data-duration="5.236" data-track-index="4"><div class="t">Opening the final run shows its parameters, and the logged metrics for every epoch.</div></div>
+<audio id="a-results-0" src="audio/results_0.wav" data-start="295.589" data-duration="12.693" data-volume="1" data-track-index="3"></audio>
+<div id="cap-28" class="clip capw" data-start="295.589" data-duration="13.193" data-track-index="4"><div class="t">Quantitatively, on the thirty six thousand test samples, the classifier reaches ninety eight point nine percent accuracy, and corrupted images improve from nineteen point three to between twenty one and twenty two decibels.</div></div>
+<audio id="a-results-1" src="audio/results_1.wav" data-start="309.682" data-duration="15.659" data-volume="1" data-track-index="3"></audio>
+<div id="cap-29" class="clip capw" data-start="309.682" data-duration="16.159" data-track-index="4"><div class="t">The universal model is nearly as good as hard routing, so routing helps mainly through the clean bypass. The soft mixture is best on blur and in SSIM. The GAN produces recognisable, style dependent sketches, but under represents dense hair texture.</div></div>
+<audio id="a-results-2" src="audio/results_2.wav" data-start="326.741" data-duration="5.461" data-volume="1" data-track-index="3"></audio>
+<div id="cap-30" class="clip capw" data-start="326.741" data-duration="5.961" data-track-index="4"><div class="t">All code, the Docker setup and the report are in the GitHub repository. Thank you for watching.</div></div>
+
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#lab-universal .pill", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.5 }, 58.518);
+tl.to("#lab-universal .pill", { opacity: 0, duration: 0.5 }, 132.054);
+tl.fromTo("#lab-hard .pill", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.5 }, 133.154);
+tl.to("#lab-hard .pill", { opacity: 0, duration: 0.5 }, 178.338);
+tl.fromTo("#lab-soft .pill", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.5 }, 179.438);
+tl.to("#lab-soft .pill", { opacity: 0, duration: 0.5 }, 217.369);
+tl.fromTo("#lab-sketch .pill", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.5 }, 218.469);
+tl.to("#lab-sketch .pill", { opacity: 0, duration: 0.5 }, 267.013);
+tl.fromTo("#lab-tracking .pill", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.5 }, 268.113);
+tl.to("#lab-tracking .pill", { opacity: 0, duration: 0.5 }, 294.289);
+tl.fromTo("#tt-h", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8 }, 0.4);
+tl.fromTo("#tt-s", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7 }, 1);
+tl.fromTo("#tt-n", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7 }, 1.6);
+tl.fromTo("#tc-0", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6 }, 12.636);
+tl.fromTo("#tc-1", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6 }, 14.536);
+tl.fromTo("#tc-2", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6 }, 16.436);
+tl.fromTo("#tc-3", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6 }, 18.336);
+tl.fromTo("#tl-0", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 27.981);
+tl.fromTo("#tl-1", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 29.181);
+tl.fromTo("#tl-2", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 29.301);
+tl.fromTo("#tl-3", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 29.421);
+tl.fromTo("#tl-4", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 30.981);
+tl.fromTo("#tl-5", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 35.822);
+tl.fromTo("#tl-6", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 36.236);
+tl.fromTo("#tl-7", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 36.651);
+tl.fromTo("#tl-8", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 37.065);
+tl.fromTo("#tl-9", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 37.479);
+tl.fromTo("#tl-10", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 37.893);
+tl.fromTo("#tl-11", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 38.308);
+tl.fromTo("#tl-12", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 38.722);
+tl.fromTo("#tl-13", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 39.136);
+tl.fromTo("#tl-14", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 39.551);
+tl.fromTo("#tl-15", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 39.965);
+tl.fromTo("#tl-16", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 40.379);
+tl.fromTo("#tl-17", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 40.793);
+tl.fromTo("#tl-18", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 41.208);
+tl.fromTo("#tl-19", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 46.252);
+tl.fromTo("#tl-20", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 47.452);
+tl.fromTo("#badge", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6 }, 49.152);
+tl.fromTo("#rs-h", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6 }, 295.589);
+tl.fromTo("#rs-t", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8 }, 296.189);
+tl.fromTo("#rs-t", { opacity: 1 }, { opacity: 0, duration: 0.6 }, 309.482);
+tl.fromTo("#rs-b", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8 }, 309.882);
+tl.fromTo("#rs-b", { opacity: 1 }, { opacity: 0, duration: 0.6 }, 326.541);
+tl.fromTo("#rs-e", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.8 }, 326.941);
+tl.fromTo("#cap-0 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 0.5);
+tl.fromTo("#cap-0 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 10.186);
+tl.fromTo("#cap-1 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 11.436);
+tl.fromTo("#cap-1 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 25.431);
+tl.fromTo("#cap-2 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 27.781);
+tl.fromTo("#cap-2 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 33.072);
+tl.fromTo("#cap-3 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 35.522);
+tl.fromTo("#cap-3 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 43.501);
+tl.fromTo("#cap-4 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 45.952);
+tl.fromTo("#cap-4 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 55.169);
+tl.fromTo("#cap-5 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 58.718);
+tl.fromTo("#cap-5 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 64.543);
+tl.fromTo("#cap-6 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 67.593);
+tl.fromTo("#cap-6 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 76.298);
+tl.fromTo("#cap-7 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 79.347);
+tl.fromTo("#cap-7 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 90.505);
+tl.fromTo("#cap-8 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 93.555);
+tl.fromTo("#cap-8 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 104.414);
+tl.fromTo("#cap-9 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 107.465);
+tl.fromTo("#cap-9 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 113.652);
+tl.fromTo("#cap-10 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 116.702);
+tl.fromTo("#cap-10 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 120.031);
+tl.fromTo("#cap-11 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 123.081);
+tl.fromTo("#cap-11 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 129.204);
+tl.fromTo("#cap-12 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 133.354);
+tl.fromTo("#cap-12 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 142.549);
+tl.fromTo("#cap-13 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 145.599);
+tl.fromTo("#cap-13 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 151.85);
+tl.fromTo("#cap-14 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 154.901);
+tl.fromTo("#cap-14 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 162.902);
+tl.fromTo("#cap-15 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 165.951);
+tl.fromTo("#cap-15 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 175.488);
+tl.fromTo("#cap-16 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 179.638);
+tl.fromTo("#cap-16 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 189.665);
+tl.fromTo("#cap-17 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 192.715);
+tl.fromTo("#cap-17 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 197.836);
+tl.fromTo("#cap-18 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 200.886);
+tl.fromTo("#cap-18 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 204.044);
+tl.fromTo("#cap-19 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 207.094);
+tl.fromTo("#cap-19 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 214.519);
+tl.fromTo("#cap-20 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 218.669);
+tl.fromTo("#cap-20 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 228.163);
+tl.fromTo("#cap-21 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 231.213);
+tl.fromTo("#cap-21 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 236.291);
+tl.fromTo("#cap-22 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 239.341);
+tl.fromTo("#cap-22 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 241.816);
+tl.fromTo("#cap-23 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 245.341);
+tl.fromTo("#cap-23 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 246.814);
+tl.fromTo("#cap-24 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 251.341);
+tl.fromTo("#cap-24 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 264.163);
+tl.fromTo("#cap-25 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 268.313);
+tl.fromTo("#cap-25 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 273.071);
+tl.fromTo("#cap-26 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 276.121);
+tl.fromTo("#cap-26 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 283.503);
+tl.fromTo("#cap-27 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 286.553);
+tl.fromTo("#cap-27 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 291.439);
+tl.fromTo("#cap-28 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 295.589);
+tl.fromTo("#cap-28 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 308.432);
+tl.fromTo("#cap-29 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 309.682);
+tl.fromTo("#cap-29 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 325.491);
+tl.fromTo("#cap-30 .t", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3 }, 326.741);
+tl.fromTo("#cap-30 .t", { opacity: 1 }, { opacity: 0, duration: 0.3 }, 332.352);
+
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>
