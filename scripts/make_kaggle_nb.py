@@ -4,6 +4,7 @@ script, out, args = sys.argv[1], sys.argv[2], sys.argv[3]
 src = open(script, encoding="utf-8").read()
 name = script.replace("\\", "/").split("/")[-1]
 cells = [
+    ("code", "import torch\nassert torch.cuda.is_available(), 'GPU accelerator is OFF - enable GPU T4 then Save & Run All'"),
     ("code", "!pip install -q optuna mlflow onnx onnxruntime onnxscript 2>&1 | tail -2"),
     ("code", f"%%writefile {name}\n{src}"),
     ("code", f"!python {name} {args}"),
