@@ -4,6 +4,7 @@ out = sys.argv[1]
 common = open("src/common.py", encoding="utf-8").read()
 pipe = open("src/restoration_pipeline.py", encoding="utf-8").read()
 cells = [
+    "import torch\nassert torch.cuda.is_available(), 'GPU accelerator is OFF - enable GPU T4 then Save & Run All'",
     "!pip install -q optuna mlflow onnx onnxruntime onnxscript 2>&1 | tail -2",
     "%%writefile common.py\n" + common,
     "%%writefile restoration_pipeline.py\n" + pipe,
