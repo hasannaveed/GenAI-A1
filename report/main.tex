@@ -1,0 +1,186 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{float}
+\graphicspath{{figs/}}
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+\begin{document}
+
+\title{Universal, Hard-Routed and Soft Mixture-of-Experts Image Restoration, and Style-Conditioned Face-to-Sketch Generation with a Conditional GAN}
+
+\author{\IEEEauthorblockN{Hasan Naveed}
+\IEEEauthorblockA{Generative AI -- Assignment \#1\\
+Student ID: \TODO{student ID}\\
+Code: \TODO{GitHub repository URL} \quad Demo video: \TODO{YouTube URL}}}
+
+\maketitle
+
+\begin{abstract}
+We design, train, evaluate and deploy four related generative systems. Tasks~1--3 restore Oxford-IIIT Pet images corrupted at run time by salt-and-pepper noise, Gaussian blur or rectangular occlusion: (1) one universal denoising autoencoder (DAE) with a genuine bottleneck, (2) a four-way corruption classifier that hard-routes images to three specialist DAEs with an identity bypass for clean inputs, and (3) a jointly fine-tuned soft mixture-of-experts (MoE) whose gate is initialised from the classifier and whose experts are the trained specialists. Task~4 is a style-conditioned conditional GAN (U-Net generator, PatchGAN discriminator) that turns FS2K face photographs into sketches in one of three styles. All hyper-parameters were chosen with Optuna, all runs are tracked with MLflow, all inference models are exported to ONNX and verified against PyTorch, and all four tasks are served through one React/FastAPI application started with a single \texttt{docker compose} command. On the 36{,}690-sample deterministic test manifest the classifier reaches 98.9\,\% accuracy; specialists improve salt-and-pepper and occlusion images by roughly 5.6 and 6.2\,dB PSNR; the soft MoE gives the best SSIM overall and the best blur results, because its identity branch avoids the fidelity loss of a compressed latent. We also report where and why every system fails.
+\end{abstract}
+
+\begin{IEEEkeywords}
+denoising autoencoder, mixture of experts, routing, Optuna, ONNX, conditional GAN, pix2pix, FS2K
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+Image restoration systems are usually trained for a single degradation. Real inputs, however, can be clean, noisy, blurred or partly missing, and the type is not known in advance. This work compares three ways of handling that uncertainty on the same data and the same corruption model: a single universal autoencoder (Task~1), an explicit classify-then-restore pipeline (Task~2) and a differentiable mixture of experts (Task~3). A fourth, independent system (Task~4) studies paired image-to-image translation with a style-conditioned cGAN. The emphasis is on evidence: every design choice is tied to an experiment, an Optuna study or a cited source, and failures are analysed rather than hidden. All code, configuration, training and evaluation scripts, Optuna studies, ONNX export, the application and the Docker set-up are in the repository linked above.
+
+%=====================================================================
+\section{Related Work}
+\textbf{Denoising autoencoders.} Vincent \emph{et al.}\ showed that training an autoencoder to reconstruct a clean input from a corrupted one yields robust representations \cite{vincent2008}. We follow this principle but use a convolutional encoder--decoder with a spatial bottleneck.\\
+\textbf{Perceptual-structural losses.} Zhao \emph{et al.}\ found that a mixture of L1 and SSIM losses outperforms L2 for restoration \cite{zhao2017}; SSIM itself is defined in \cite{wang2004}. Our reconstruction loss is $\alpha\,\mathrm{L1}+(1-\alpha)(1-\mathrm{SSIM})$ with $\alpha$ tuned by Optuna.\\
+\textbf{Mixtures of experts.} Sparsely-gated MoE layers \cite{shazeer2017} and Switch Transformers \cite{fedus2022} route inputs among experts and add a load-balancing term so that all experts are used. Our soft MoE is dense (every expert is evaluated), so the gate is fully differentiable, and its balance term is the squared deviation of the batch-mean routing weights from the uniform distribution, which is the quadratic analogue of the importance loss in \cite{shazeer2017}.\\
+\textbf{Conditional GANs and pix2pix.} Mirza and Osindero introduced class-conditional GANs \cite{mirza2014}; Isola \emph{et al.}\ combined a U-Net generator \cite{ronneberger2015}, a PatchGAN discriminator and an L1 term for paired translation \cite{isola2017}. Task~4 follows this recipe with a learned style embedding injected into both networks.\\
+\textbf{Tooling.} Hyper-parameters are optimised with Optuna \cite{akiba2019}; models are exported to ONNX and executed with ONNX Runtime.
+
+%=====================================================================
+\section{Data and Corruption Protocol}
+\subsection{Oxford-IIIT Pet (Tasks 1--3)}
+The Oxford-IIIT Pet dataset \cite{parkhi2012} provides an official \emph{trainval} list (3{,}680 images) and \emph{test} list (3{,}669 images). All images are converted to RGB and resized (bicubic, no cropping) to $128\times128$. The trainval images are split 80/20 with \texttt{random\_state=42} into 2{,}944 training and 736 validation images; the \emph{same} split file is used in all three tasks and the official test set is touched only for final evaluation.
+
+\subsection{Run-time corruption}
+Corruptions are generated inside the data-loading pipeline: for each loaded training image a fresh random image index and a fresh corruption are drawn. One of four conditions is chosen with equal probability (Table~\ref{tab:corr}); its label is returned to train the classifier and the gate.
+\begin{table}[t]
+\caption{Corruption definitions (training sampling / fixed test levels).}\label{tab:corr}
+\centering\footnotesize
+\begin{tabular}{p{1.9cm}p{2.9cm}p{2.9cm}}
+\toprule
+Condition & Training & Test (low/med/high)\\\midrule
+Clean & none & none\\
+Salt\&pepper & $p\sim U(0.02,0.15)$, black/white 50/50 per pixel & $p=0.03,0.08,0.15$\\
+Gaussian blur & $k\in\{3,5,7\}$, $\sigma\sim U(0.5,2.5)$ & $(3,0.7),(5,1.5),(7,2.5)$\\
+Occlusion & 1--3 black rectangles, joint area $U(10\%,35\%)$ & 1/2/3 rectangles, 10/20/35\,\%\\\bottomrule
+\end{tabular}
+\end{table}
+Rectangles are sampled by rejection so that they do not overlap, which keeps the joint area close to the target. Validation and test corruptions are \emph{deterministic}: a validation manifest (736 entries, one random corruption per image) and a test manifest (3{,}669 images $\times$ 10 conditions $=$ 36{,}690 entries: clean plus three severities of each corruption) store the type, severity bin, blur settings, rectangle coordinates and random seed of every entry (\texttt{results/tasks123/manifests/}). For continuous validation parameters the severities low/medium/high are the tertiles of the training range; for the test manifest they are exactly the fixed levels above.
+
+\subsection{FS2K (Task 4)}
+FS2K contains 2{,}104 photograph--sketch pairs (1{,}058 official train, 1{,}046 official test). We resize both members of every pair to $128\times128$ and keep the pairing by file name. We use the official \texttt{style} annotation (0,1,2) as the condition. We verified that this label is \emph{not} identical to the folder index (e.g.\ \texttt{photo1} contains styles 0 and 1 and \texttt{photo3} contains styles 0 and 2), so using the folder as a label would have been wrong. Fifteen percent of the official training portion (159 pairs) is held out as validation, stratified by style with seed 42 (54/52/53 per style); the remaining 899 pairs are used for training. The official test set is never used for training or selection. Spatial augmentation (random horizontal flip and a random reflect-padded translation of up to 8\,px) is applied \emph{identically} to the photograph and its sketch.
+
+%=====================================================================
+\section{Methodology}
+\subsection{Task 1: universal denoising autoencoder}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{arch_task1.png}\caption{Task-1 autoencoder. The only path from input to output is the $K\times8\times8$ latent.}\label{fig:a1}\end{figure}
+The encoder has four stages, each a stride-2 $3\times3$ convolution plus a $3\times3$ convolution with batch-norm and ReLU, with $b,2b,4b,8b$ channels ($128\rightarrow8$ spatial). A $1\times1$ convolution maps to $K$ latent channels (a $K\cdot64$-dimensional code, i.e.\ $K\cdot64/49152$ of the pixel count) followed by Dropout2d. The decoder mirrors the encoder with four transposed convolutions and a final $3\times3$ convolution with a sigmoid. \emph{No skip connections are used}: unrestricted skips would let the network copy the corrupted input and would violate the bottleneck requirement, so we did not use limited skips and therefore did not need to justify them. The loss is
+\begin{equation}
+\mathcal{L}_{AE}=\alpha\,\mathcal{L}_{1}(x,\hat x)+(1-\alpha)\bigl(1-\mathrm{SSIM}(x,\hat x)\bigr),
+\end{equation}
+SSIM with an $11\times11$ Gaussian window ($\sigma=1.5$). Models are trained with AdamW and a cosine schedule on images corrupted at run time.
+
+\subsection{Task 2: classifier and hard-routed specialists}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{arch_task2.png}\caption{Hard-routed restoration.}\label{fig:a2}\end{figure}
+\textbf{Classifier.} A CNN with 3--4 blocks (two conv--BN--ReLU layers and max-pool, channels $c,2c,4c,8c$), global average pooling, dropout and a linear layer outputs $p=[p_{clean},p_{salt},p_{blur},p_{occ}]$ and is trained with cross-entropy. Training batches are \emph{exactly balanced}: the data set derives the class from the sample index modulo four and the batch size is a multiple of four.\\
+\textbf{Specialists.} Three DAEs with the Task-1 architecture are trained, each only on its own corruption, with an independent set of parameters. A single shared Optuna search selects the common architecture and loss weighting (each trial trains the three specialists briefly and averages their validation objective), after which the three specialists are trained independently.\\
+\textbf{Inference.} $r=\arg\max p$; $r=\text{clean}$ uses an identity bypass (the input is returned unchanged), otherwise the selected specialist reconstructs the image. We evaluate \emph{oracle routing} (true label from the manifest) and \emph{predicted routing}.
+
+\subsection{Task 3: soft mixture of experts}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{arch_task3.png}\caption{Soft MoE: $\hat x=w_1\tilde x+w_2A_{salt}(\tilde x)+w_3A_{blur}(\tilde x)+w_4A_{occ}(\tilde x)$.}\label{fig:a3}\end{figure}
+The gate is a copy of the trained classifier; its logits are divided by a temperature $\tau$ before the softmax. The experts are copies of the three trained specialists and the fourth branch is the identity. Training starts with a warm-up in which the experts are frozen and only the gate is updated (learning rate $10\times$ the joint one), then all components are fine-tuned jointly with the smaller learning rate $\eta$. The loss is
+\begin{equation}
+\mathcal{L}=\lambda_r\mathcal{L}_1+\lambda_s(1-\mathrm{SSIM})+\lambda_c\mathrm{CE}(G/\tau,y)+\lambda_b\sum_{k=1}^{4}(\bar w_k-\tfrac14)^2 ,
+\end{equation}
+where $\bar w_k$ is the mean weight of branch $k$ in a class-balanced batch (so the uniform target is the correct one) and $\lambda_r=\alpha$, $\lambda_s=1-\alpha$. The balance term follows the importance loss of \cite{shazeer2017}/\cite{fedus2022} in quadratic form. Trials are pruned if any branch's mean validation weight falls below 0.03 (routing collapse).
+
+\subsection{Task 4: style-conditioned cGAN}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{arch_task4.png}\caption{Task-4 generator and discriminator. The style embedding is used inside both networks.}\label{fig:a4}\end{figure}
+The generator is a U-Net with six stride-2 encoder stages ($128\rightarrow2$), channels $(b,2b,4b,8b,8b,8b)$, a learned style embedding $E(s)\in\mathbb{R}^{d}$ that is tiled and concatenated to the input \emph{and} concatenated at the $2\times2$ bottleneck, a skip-connected decoder with dropout in the first three up-blocks and a tanh output. The discriminator is a conditional PatchGAN that receives the photograph, the (real or generated) sketch and its own style embedding map, and outputs a $14\times14$ grid of logits. With binary cross-entropy with logits the objectives are $\mathcal{L}_D=\tfrac12[\mathrm{BCE}(D(x,y,s),1)+\mathrm{BCE}(D(x,G(x,s),s),0)]$ and $\mathcal{L}_G=\mathrm{BCE}(D(x,G(x,s),s),1)+\lambda_{L1}\,\mathrm{L1}(y,G(x,s))$. Adam ($\beta_1=0.5$) is used for both networks. The discriminator real/fake losses, generator adversarial and L1 losses and the validation L1/SSIM/PSNR are logged separately every epoch, and the same eight validation photographs are rendered at fixed intervals.
+
+%=====================================================================
+\section{Hyper-parameter Optimisation}
+Every task uses an Optuna TPE sampler (seed 42) with a median pruner. Search spaces:
+\begin{itemize}
+\item \textbf{T1:} lr $\in[10^{-4},3\cdot10^{-3}]$ (log), batch $\in\{16,32,64\}$, latent channels $K\in\{8,16,32,64\}$ (run A) or $\{16,32,64,128\}$ (run B), base channels $\in\{16,32,48\}$, dropout $\in[0,0.3]$, $\alpha\in[0.5,0.95]$. Objective: $0.5\,\mathrm{L1}+0.5(1-\mathrm{SSIM})$ on the validation manifest (independent of $\alpha$ so that trials are comparable).
+\item \textbf{T2 classifier:} lr $\in[3\cdot10^{-4},5\cdot10^{-3}]$, batch $\in\{16,32,64\}$, base channels $\in\{8,16,32\}$, blocks $\in\{3,4\}$, dropout $\in[0,0.5]$, weight decay $\in[10^{-6},10^{-2}]$ (log); maximise validation macro-F1.
+\item \textbf{T2 specialists (shared):} lr, batch, $K\in\{16,32,64\}$, base channels, $\alpha$; objective: mean validation objective of the three specialists.
+\item \textbf{T3:} lr $\in[10^{-5},5\cdot10^{-4}]$, $\tau\in[0.3,3]$ (log), $\lambda_c\in[0.01,1]$, $\lambda_b\in[10^{-3},1]$, $\alpha\in[0.5,0.95]$.
+\item \textbf{T4:} $lr_G, lr_D\in[5\cdot10^{-5},10^{-3}]$, batch $\in\{8,16,32\}$, base channels $\in\{32,48,64\}$, dropout $\in[0,0.5]$, embedding dimension $\in\{8,16,32\}$, $\lambda_{L1}\in[10,200]$; 12 trials of 15 epochs, then retraining for 150 epochs. Objective: validation L1.
+\end{itemize}
+Table~\ref{tab:optuna} lists the best parameters, objective values and the number of completed and pruned trials (generated from the Optuna output). Because of the one-day budget the studies are small (8--12 trials, 4--15 epochs per trial); this limits how far the optimum can be trusted (Sec.~\ref{sec:lim}).
+\begin{table*}[t]\caption{Optuna studies (best trial).}\label{tab:optuna}\centering\footnotesize\input{tables/optuna.tex}\end{table*}
+
+%=====================================================================
+\section{Results}
+All tasks-1--3 numbers are on the 36{,}690-sample test manifest. \emph{PSNR/SSIM of clean images are not comparable with corrupted ones}: identical images have infinite PSNR (capped at 100\,dB in our code), so aggregates that include clean images are dominated by the cap. We therefore report clean images separately and a ``corrupted (mean)'' aggregate over the three corruption types.
+
+\subsection{Task 1: universal DAE}
+\paragraph{Run A.} The best of 12 trials (7 completed, 5 pruned; Table~\ref{tab:optuna}) used the smallest bottleneck ($K=8$, 512 values, a 96$\times$ compression). Table~\ref{tab:t1} shows that the restored images have a nearly constant PSNR of 21\,dB for clean, salt-and-pepper and blur inputs and 18--20\,dB for occlusion. Hence the DAE improves heavily corrupted inputs (salt-and-pepper high: 13.1$\rightarrow$20.9\,dB) but \emph{degrades} mildly corrupted and clean ones (clean and low blur lose more than 10\,dB), which is the expected price of passing every image through a lossy 512-value code.
+\begin{table}[t]\caption{Task 1 (run A) on the test manifest, by corruption and severity.}\label{tab:t1}\centering\scriptsize\input{tables/task1_results.tex}\end{table}
+\TODO{Task 1 run B (wider bottleneck search): insert Table~\ref{tab:t1b} with real numbers from results/task1\_v2 and state whether it replaces run A as the deployed model.}
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{task1_examples.png}\caption{Task 1 (run A): twelve representative test examples (clean target, corrupted input, reconstruction, absolute error).}\label{fig:t1ex}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{task1_failures.png}\caption{Task 1 (run A): four failure cases.}\label{fig:t1f}\end{figure}
+\paragraph{Failure cases.} Fig.~\ref{fig:t1f} shows the four worst test cases (lowest SSIM among corrupted inputs). All are images with a \emph{black background}: a black occluding rectangle is indistinguishable from a dark image region, so the encoder cannot tell masked from genuinely black pixels, and the decoder reconstructs a smooth grey/beige background. This is a limitation of black masks combined with a lossy latent rather than of the optimiser; the error maps show that the error is concentrated in the background and the large high-frequency textures are lost everywhere.
+
+\subsection{Task 2: classifier and hard routing}
+\begin{table}[t]\caption{Classifier on the test manifest (acc.\ 98.95\,\%).}\label{tab:cls}\centering\footnotesize\input{tables/classifier.tex}\end{table}
+Table~\ref{tab:cls} gives per-class precision/recall/F1: overall accuracy 98.95\,\%, macro-F1 0.983. The normalised confusion matrix is in Fig.~\ref{fig:cm}. Salt-and-pepper and blur are recognised almost perfectly, the errors are \emph{clean} images predicted as blur (1.7\,\%) and \emph{occlusion} images predicted as clean (2.9\,\%); the latter occur almost entirely for the low-severity occlusion (recall 91.4\,\% against 99.9--100\,\% for medium and high).
+\begin{figure}[t]\centering\includegraphics[width=0.7\columnwidth]{task2_confusion.png}\caption{Normalised four-class confusion matrix (test).}\label{fig:cm}\end{figure}
+\begin{table}[t]\caption{Hard routing, oracle labels.}\label{tab:ho}\centering\scriptsize\input{tables/hard_oracle.tex}\end{table}
+\begin{table}[t]\caption{Hard routing, predicted labels.}\label{tab:hp}\centering\scriptsize\input{tables/hard_predicted.tex}\end{table}
+Tables~\ref{tab:ho} and~\ref{tab:hp} show that predicted routing is practically as good as oracle routing: of the 36{,}690 test samples 387 (1.05\,\%) were misrouted, and misrouting costs on average 13.6\,dB PSNR on those samples (Fig.~\ref{fig:mis}), but they are rare enough that the corrupted-image averages differ in the third digit. The specialists give about +5.6\,dB (salt-and-pepper) and +6.2\,dB (occlusion) over the corrupted input, but for blur the restored images (22.0\,dB) are \emph{worse} than the blurred input (27.8\,dB mean), because a blurred image is already close to the target in PSNR while the specialist's output is limited by its own code size.
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{task2_misrouting_failures.png}\caption{Failures caused by classifier errors (predicted routing).}\label{fig:mis}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{task2_predicted_examples.png}\caption{Hard routing (predicted): twelve representative test examples.}\label{fig:t2ex}\end{figure}
+
+\subsection{Task 3: soft MoE}
+\begin{table}[t]\caption{Soft MoE on the test manifest.}\label{tab:t3}\centering\scriptsize\input{tables/task3_results.tex}\end{table}
+The optimum used $\tau=0.60$, $\lambda_c=0.016$, $\lambda_b=0.11$, $\alpha=0.70$ with all eight trials completing without collapse. Table~\ref{tab:t3} gives results, Table~\ref{tab:cmp} compares all systems. The soft MoE has the highest mean SSIM on corrupted images and is clearly best on blur (24.6\,dB, vs.\ 22.0/21.1\,dB for hard routing/universal), because the gate puts 40--57\,\% of the weight on the identity branch for low-severity blur (Fig.~\ref{fig:heat}); it is slightly behind the hard-routed specialists on occlusion (19.75 vs.\ 19.81\,dB) and tied on salt-and-pepper. On clean images it reaches 44.4\,dB instead of the exact 100\,dB of the bypass because the gate leaves $\approx$9\,\% weight on the experts, a cost of blending that hard routing avoids.
+\begin{table}[t]\caption{Mean test PSNR (dB) by condition; ``Input'' is the PSNR of the corrupted image.}\label{tab:cmp}\centering\scriptsize\input{tables/comparison_psnr.tex}\end{table}
+\begin{figure}[t]\centering\includegraphics[width=0.85\columnwidth]{task3_routing_heatmap.png}\caption{Mean gate weights per true condition and severity.}\label{fig:heat}\end{figure}
+\paragraph{Gate behaviour.} Weights follow severity (Table~\ref{tab:w}): salt-and-pepper high gives 99.95\,\% to its expert, blur low only 42\,\% (57\,\% identity), occlusion low 35\,\% (65\,\% identity), i.e.\ the gate learned to hedge on mild corruptions. No branch is inactive (overall mean weights 0.32/0.27/0.21/0.20 for identity/salt/blur/occlusion) and no expert dominates unrelated inputs (mean weight of an expert on other conditions $\le 0.021$; the identity branch receives 0.25 on corrupted images, which is the intended hedging). The arg-max of the gate agrees with the true label for 80.6\,\% of the samples, lower than the 98.9\,\% of the hard classifier precisely because of this hedging. Figs.~\ref{fig:dom} and~\ref{fig:dist} show samples with a dominant expert and with distributed weights.
+\begin{table}[t]\caption{Mean gate weights per true condition/severity.}\label{tab:w}\centering\scriptsize\input{tables/moe_weights.tex}\end{table}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{task3_dominant_examples.png}\caption{Examples where one branch dominates (weights $w_1..w_4$ in the title).}\label{fig:dom}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{task3_distributed_examples.png}\caption{Examples with distributed weights.}\label{fig:dist}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{task3_failures.png}\caption{Soft MoE: failure cases (low SSIM).}\label{fig:t3f}\end{figure}
+
+\subsection{Training curves and experiment tracking}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.49\textwidth]{curves_task1.png}\hfill\includegraphics[width=0.49\textwidth]{curves_task3.png}
+\caption{Training/validation curves recorded in MLflow (left: Task 1 run A; right: Task 3, including the per-branch mean validation gate weights).}\label{fig:curves}\end{figure*}
+\TODO{Add the classifier and specialist curves, the MLflow UI screenshots and the optimisation-history plots (results/tasks123/figs/*\_history.png).}
+
+\subsection{Task 4: face-to-sketch cGAN}
+\TODO{Fill from the Task 4 Kaggle run (results/task4): Table of validation L1/SSIM/PSNR (tables/task4\_results.tex), D-real/D-fake/G-adv/G-L1 curves, fixed-validation-photo sample grids over epochs, generated examples of Styles 1--3 for the same photograph, failure cases, ONNX parity.}
+
+%=====================================================================
+\section{Application and Deployment}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{arch_app.png}\caption{Application architecture.}\label{fig:app}\end{figure}
+\textbf{Design.} \TODO{Include the original Google Stitch design screenshots (report/figs/stitch\_*.png) and the prompt used.}\\
+\textbf{Frontend.} React with Tailwind CSS (Vite). Four workspaces---\emph{Universal Restoration}, \emph{Hard-Routed Restoration}, \emph{Soft Mixture-of-Experts Restoration} and \emph{Face-to-Sketch Generator}---share an image picker (upload, sample images, webcam capture for faces). Restoration workspaces let the evaluator corrupt a clean sample at run time (type and severity) or upload an already corrupted image, and show the clean image, the model input, the restored image, the absolute-error heat-map, the corruption settings and the inference time; the hard-routed workspace adds the four classifier probabilities, the predicted corruption and the selected expert; the soft workspace adds the four routing weights with the dominant and strongly contributing branches. The sketch workspace shows photograph and sketch side by side with a download link.\\
+\textbf{Backend.} FastAPI validates content type and size (10\,MB), decodes and resizes the image, applies the requested corruption with the same definitions as in training, runs ONNX Runtime and returns base64 images plus routing and timing data. Endpoints: \texttt{GET /api/health}, \texttt{POST /api/restore/universal|hard|soft}, \texttt{POST /api/sketch}. Invalid files give 415/400/422 (covered by the test suite).\\
+\textbf{Deployment.} \texttt{docker compose up --build} starts an nginx container serving the React build and proxying \texttt{/api} to a Python container that mounts the ONNX files read-only from \texttt{./models}. \TODO{Application screenshots of all four workspaces.}\\
+\textbf{ONNX parity.} Every exported model was run in ONNX Runtime and PyTorch on random inputs; the maximum absolute differences were: universal DAE $2.4\cdot10^{-7}$ (run A), classifier, three experts and soft MoE (see \texttt{results/tasks123/results/*onnx*.json}), generator \TODO{value}.
+
+%=====================================================================
+\section{Limitations}\label{sec:lim}
+(i) The studies are small (8--12 trials, 4--15 epochs per trial); TPE preferred the smallest bottleneck in run A, which may reflect fast early convergence rather than final quality. (ii) A strict bottleneck autoencoder has a fidelity ceiling of $\approx$21--22\,dB at this budget; PSNR therefore falls below the input PSNR for clean and mildly blurred images. (iii) Black occlusion masks are ambiguous on dark images. (iv) The low-severity occlusion class is the main classifier weakness. (v) Soft routing cannot return a bit-exact clean image. (vi) PSNR/SSIM are weak proxies for sketch quality in Task~4; no perceptual or identity metric was used. (vii) Models were trained on $128\times128$ resized images with a single seed; no confidence intervals are given.
+
+%=====================================================================
+\section{Conclusion}
+Under an identical corruption protocol, explicit routing and soft mixtures both beat a single universal autoencoder on heavily corrupted inputs, with predicted routing nearly matching oracle routing thanks to a 98.9\,\%-accurate classifier. The soft MoE trades exact clean-image reconstruction for better handling of mild and ambiguous corruptions and gives the best SSIM. \TODO{One-sentence Task 4 conclusion once results are in.} All components were trained from scratch, exported to ONNX and integrated into one containerised application.
+
+\appendices
+\section{AI-assistance statement}
+Claude Code (Anthropic) was used as a coding and research assistant for: writing the data pipeline, corruption functions, model code, training/evaluation scripts, the FastAPI/React/Docker application and the LaTeX report skeleton; debugging (e.g.\ finding that the local GPU stack crashed, that the FS2K style label differs from the folder index, and a validation-ordering bug in the API); and running Kaggle notebooks. Verification: every script was executed end-to-end on tiny CPU configurations before the real runs; ONNX outputs were compared with PyTorch; the API has automated tests; all numbers in this report are generated from the result files of the real training runs by \texttt{scripts/build\_report\_tables.py}; no model weights were written by hand or downloaded -- all weights come from the training code in the repository. Corrections made after review: the aggregate-PSNR issue caused by clean images (reported separately), a duplicated CPU-only Kaggle run (cancelled), and the API validation order. \TODO{Add any additional tools you used (e.g.\ Google Stitch, ChatGPT) and what was corrected.}
+
+\begin{thebibliography}{99}
+\bibitem{vincent2008} P.~Vincent, H.~Larochelle, Y.~Bengio and P.-A.~Manzagol, ``Extracting and composing robust features with denoising autoencoders,'' in \emph{Proc. ICML}, 2008, pp.~1096--1103.
+\bibitem{wang2004} Z.~Wang, A.~C.~Bovik, H.~R.~Sheikh and E.~P.~Simoncelli, ``Image quality assessment: from error visibility to structural similarity,'' \emph{IEEE Trans. Image Process.}, vol.~13, no.~4, pp.~600--612, 2004.
+\bibitem{zhao2017} H.~Zhao, O.~Gallo, I.~Frosio and J.~Kautz, ``Loss functions for image restoration with neural networks,'' \emph{IEEE Trans. Comput. Imaging}, vol.~3, no.~1, pp.~47--57, 2017.
+\bibitem{shazeer2017} N.~Shazeer \emph{et al.}, ``Outrageously large neural networks: the sparsely-gated mixture-of-experts layer,'' in \emph{Proc. ICLR}, 2017.
+\bibitem{fedus2022} W.~Fedus, B.~Zoph and N.~Shazeer, ``Switch Transformers: scaling to trillion parameter models with simple and efficient sparsity,'' \emph{J. Mach. Learn. Res.}, vol.~23, no.~120, pp.~1--39, 2022.
+\bibitem{mirza2014} M.~Mirza and S.~Osindero, ``Conditional generative adversarial nets,'' arXiv:1411.1784, 2014.
+\bibitem{isola2017} P.~Isola, J.-Y.~Zhu, T.~Zhou and A.~A.~Efros, ``Image-to-image translation with conditional adversarial networks,'' in \emph{Proc. CVPR}, 2017, pp.~1125--1134.
+\bibitem{ronneberger2015} O.~Ronneberger, P.~Fischer and T.~Brox, ``U-Net: convolutional networks for biomedical image segmentation,'' in \emph{Proc. MICCAI}, 2015, pp.~234--241.
+\bibitem{akiba2019} T.~Akiba, S.~Sano, T.~Yanase, T.~Ohta and M.~Koyama, ``Optuna: a next-generation hyperparameter optimization framework,'' in \emph{Proc. KDD}, 2019, pp.~2623--2631.
+\bibitem{parkhi2012} O.~M.~Parkhi, A.~Vedaldi, A.~Zisserman and C.~V.~Jawahar, ``Cats and dogs,'' in \emph{Proc. CVPR}, 2012, pp.~3498--3505.
+\bibitem{fs2k} D.-P.~Fan \emph{et al.}, ``Facial-sketch synthesis: a new challenge,'' \emph{Mach. Intell. Res.}, 2022. \TODO{verify bibliographic details of the FS2K paper before submission}
+\end{thebibliography}
+\end{document}
