@@ -15,6 +15,7 @@ sys.path.insert(0, "src")
 from common import ssim  # noqa: E402
 
 npz, onnx_path, res_dir, fig_dir = sys.argv[1:5]
+TAG = sys.argv[5] if len(sys.argv) > 5 else ""  # e.g. "_last" for the final-epoch checkpoint
 d = np.load(npz)
 photo, sketch, style = d["photo_test"], d["sketch_test"], d["style_test"]
 sess = ort.InferenceSession(onnx_path, providers=["CPUExecutionProvider"])
@@ -40,14 +41,14 @@ for name, m in [("all", np.ones(len(style), bool))] + [(f"style {k+1}", style ==
 alt = [gen(photo, np.full(len(photo), k)) for k in range(3)]
 style_diff = {f"{a+1}vs{b+1}": float(np.abs(alt[a] - alt[b]).mean() / 2) for a in range(3) for b in range(a + 1, 3)}
 json.dump({"test_results": rows, "mean_abs_diff_between_styles_[0,1]": style_diff, "note": "official FS2K test split, never used for training/selection"},
-          open(f"{res_dir}/task4_test_results.json", "w"), indent=2)
+          open(f"{res_dir}/task4_test_results{TAG}.json", "w"), indent=2)
 print(json.dumps(rows, indent=1)); print(style_diff)
 
 # LaTeX table
 L = [r"\begin{tabular}{lrrrr}", r"\toprule", r"Test subset & $n$ & L1 & SSIM & PSNR (dB) \\", r"\midrule"]
 for r in rows: L.append(f"{r['subset']} & {r['n']} & {r['l1']:.4f} & {r['ssim']:.4f} & {r['psnr']:.2f} \\\\")
 L += [r"\bottomrule", r"\end{tabular}"]
-open("report/tables/task4_test.tex", "w").write("\n".join(L) + "\n")
+open(f"report/tables/task4_test{TAG}.tex", "w").write("\n".join(L) + "\n")
 
 # figure 1: style comparison for 2 photos of each style
 rng = np.random.RandomState(0)
@@ -60,7 +61,7 @@ for r, i in enumerate(pick):
         ax[r, c].imshow(im); ax[r, c].axis("off")
         if r == 0: ax[r, c].set_title(cols[c], fontsize=7)
     ax[r, 1].text(2, 12, f"true style {style[i]+1}", fontsize=6, color="red", backgroundcolor="white")
-plt.tight_layout(); plt.savefig(f"{fig_dir}/task4_styles.png", dpi=150); plt.close(fig)
+plt.tight_layout(); plt.savefig(f"{fig_dir}/task4_styles{TAG}.png", dpi=150); plt.close(fig)
 
 # figure 2: four worst test cases (highest L1) and 4 best
 for tag, idx in (("failures", np.argsort(-l1)[:4]), ("best", np.argsort(l1)[:4])):
@@ -70,5 +71,5 @@ for tag, idx in (("failures", np.argsort(-l1)[:4]), ("best", np.argsort(l1)[:4])
             ax[r, c].imshow(im); ax[r, c].axis("off")
             if r == 0: ax[r, c].set_title(t, fontsize=7)
         ax[r, 0].text(2, 12, f"L1 {l1[i]:.3f}  SSIM {ss[i]:.2f}", fontsize=6, color="yellow", backgroundcolor="black")
-    plt.tight_layout(); plt.savefig(f"{fig_dir}/task4_{tag}.png", dpi=150); plt.close(fig)
+    plt.tight_layout(); plt.savefig(f"{fig_dir}/task4_{tag}{TAG}.png", dpi=150); plt.close(fig)
 print("figures written")
