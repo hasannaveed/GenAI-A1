@@ -1,0 +1,32 @@
+{
+  "trainval_images": 3680,
+  "train": 2944,
+  "val": 736,
+  "test": 3669,
+  "train_val_overlap": 0,
+  "train_plus_val_equals_trainval": true,
+  "seed": 42,
+  "split_regenerates_identically": true,
+  "trainval_test_name_overlap": 0,
+  "fs2k": {
+    "official_train": 1058,
+    "train": 899,
+    "val": 159,
+    "official_test": 1046,
+    "val_style_counts": [
+      54,
+      52,
+      53
+    ],
+    "train_style_counts": [
+      303,
+      298,
+      298
+    ],
+    "test_style_counts": [
+      619,
+      381,
+      46
+    ]
+  }
+}

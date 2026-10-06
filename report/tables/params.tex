@@ -1,0 +1,13 @@
+\begin{tabular}{lrll}
+\toprule
+Model & Parameters & Bottleneck / output & Training \\
+\midrule
+Task 1 DAE, run A (deployed: no) & 4,232,171 & K=8: 512-value latent & AdamW, cosine, 40 ep, bs 16 \\
+Task 1 DAE, run B (deployed) & 4,238,323 & K=16: 1,024-value latent & AdamW, cosine, 60 ep, bs 16 \\
+Task 2 classifier & 1,174,244 & 4 logits & AdamW, cosine, 20 ep, bs 16 \\
+Task 2 specialist (each of 3) & 1,912,707 & K=64: 4,096-value latent & AdamW, cosine, 40 ep, bs 16 \\
+Task 3 soft MoE (gate + 3 experts) & 6,912,365 & 4 weights, tau=0.60 & AdamW, 3 warm-up + 20 joint ep, bs 32 \\
+Task 4 generator & 29,540,131 & 6 down / 5 up + skips, style emb. 32 & Adam b1=.5, 150 ep, bs 32 \\
+Task 4 discriminator (training only) & 2,801,569 & 14x14 patch logits & Adam b1=.5, 150 ep, bs 32 \\
+\bottomrule
+\end{tabular}

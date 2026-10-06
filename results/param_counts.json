@@ -1,0 +1,9 @@
+{
+  "Task 1 DAE, run A (deployed: no)": 4232171,
+  "Task 1 DAE, run B (deployed)": 4238323,
+  "Task 2 classifier": 1174244,
+  "Task 2 specialist (each of 3)": 1912707,
+  "Task 3 soft MoE (gate + 3 experts)": 6912365,
+  "Task 4 generator": 29540131,
+  "Task 4 discriminator (training only)": 2801569
+}
