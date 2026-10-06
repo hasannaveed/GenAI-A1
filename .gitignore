@@ -25,3 +25,4 @@ report/*.blg
 report/*.synctex.gz
 results/task4/*.onnx
 results/task1_v2/manifests/
+!models/checkpoints/*.pt
