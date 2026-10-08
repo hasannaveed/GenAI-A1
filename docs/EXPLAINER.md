@@ -2,7 +2,93 @@
 
 Muhammad Hasan Naveed · 23I-0797 · Repo: https://github.com/hasannaveed/GenAI-A1 · Demo: https://youtu.be/1x1cN1sYOV8
 
-How to use this document: Part A is what to say in 2 minutes. Parts B–F explain every component well enough to defend it. Part G is the number cheat-sheet. Part H is the live-evaluation playbook (start-up, unseen images, live modifications). Part I lists likely questions with accurate answers. Part J lists what **not** to claim. Everything here is taken from the code and results in the repo — if a number is not in Part G, look it up in `results/` before quoting it.
+How to use this document: **Part 0 explains everything in plain English** and **Part 0b lists every technology used**; **Part K is the step-by-step guide to running the project and seeing MLflow and all results**. Part A is what to say in 2 minutes. Parts B–F explain every component well enough to defend it. Part G is the number cheat-sheet. Part H is the live-evaluation playbook (start-up, unseen images, live modifications). Part I lists likely questions with accurate answers. Part J lists what **not** to claim. Everything here is taken from the code and results in the repo — if a number is not in Part G, look it up in `results/` before quoting it.
+
+---
+
+# Part 0 — The whole project in plain English
+
+## 0.1 The problem
+Pictures get damaged. In this assignment we invented three kinds of damage:
+
+* **Speckles** ("salt-and-pepper noise"): random black and white dots, like TV static.
+* **Blur**: the picture is smeared and out of focus.
+* **Holes** ("occlusion"): black rectangles cover part of the picture.
+
+The task: build computer programs ("models") that look at a damaged picture and produce a repaired one. The programs are **neural networks** — large collections of numbers that are adjusted ("trained") until they do the job well. A second, separate task teaches a network to **draw a pencil sketch from a photo of a face**, in three different drawing styles.
+
+## 0.2 The four systems, with analogies
+1. **Task 1 – the all-round repairer (universal autoencoder).** One repair shop that gets any damaged picture and is *not told* what is wrong with it. Inside, the picture is squeezed through a narrow tube (the "bottleneck") that holds only 1,024 numbers instead of 49,152 pixels, and then rebuilt. Squeezing forces the network to keep only what matters. The tube is the reason it also loses fine texture — the repaired pictures are smooth.
+2. **Task 2 – triage nurse plus three specialists (hard routing).** A small "nurse" network looks at the picture and says "this is speckles / blur / holes / clean". The picture is then sent to *one* specialist repairer that was trained only on that kind of damage. Clean pictures skip the specialists entirely and come out unchanged.
+3. **Task 3 – nurse who blends advice (soft mixture of experts).** Instead of choosing one specialist, the nurse gives each of four helpers (the three specialists plus "leave it alone") a *share*, for example 70 % blur specialist and 30 % leave-alone, and the output is the blend. The nurse and the specialists were first trained separately (Task 2) and then fine-tuned together, so the blending is learned.
+4. **Task 4 – the sketch artist (conditional GAN).** Two networks play a game. The **artist** (generator) draws a sketch from a photo and a chosen style. The **critic** (discriminator) is shown photo-and-sketch pairs and has to say "real drawing" or "fake from the artist". The artist improves by fooling the critic *and* by staying close to the real sketch (the L1 term). "Conditional" means the artist and the critic both also know which of the three styles is wanted.
+
+## 0.3 How training works, simply
+1. Take a clean picture from the dataset.
+2. **Damage it on the fly** (a fresh random damage every single time, so the network can never memorise — nothing damaged is saved on disk).
+3. Ask the network to repair it and compare the result with the original; the difference is the **loss** (the error).
+4. Nudge all the network's numbers slightly to reduce the error. Repeat tens of thousands of times.
+
+We never typed in any network numbers by hand: every file in `models/` is the result of this training loop.
+
+## 0.4 Fair testing
+* **Train / validation / test.** Pictures are split so that the network is trained on one part, tuned on another (validation) and finally judged on a part it has never seen (test).
+* **Fixed test damage.** For validation and test the damage is generated once and stored in a "manifest" (a list that says exactly which damage went on which picture). Every model is judged on exactly the same damaged pictures. The test list has 36,690 damaged pictures (3,669 test images × 10 conditions: clean plus 3 strengths of each of 3 damages).
+* **Scores.** **PSNR** (in dB; higher = closer to the original, about 20 dB is rough, 30 dB is good), **SSIM** (0 to 1; do structures and edges match), **L1** (average pixel error; lower is better). Clean images have an "infinite" PSNR, so they are reported separately.
+
+## 0.5 Tuning with Optuna and recording with MLflow
+A model has many settings ("hyper-parameters": learning speed, size, how strongly to weight each loss…). Instead of guessing, **Optuna** tries many combinations automatically, learns which look promising, and **stops hopeless trials early** ("pruning"). **MLflow** is the lab notebook: every trial and final run stores its settings and its numbers per epoch so they can be compared later.
+
+## 0.6 From model to web app
+* **ONNX** is a neutral file format for trained networks, so the web app can run them without the training software. After every export we check that ONNX and the original give the same numbers (differences around one ten-millionth).
+* **FastAPI** (the "kitchen"): receives an uploaded picture, checks it, applies the chosen damage, runs the right model and returns the pictures and numbers.
+* **React + Tailwind** (the "dining room"): the web page with four tabs where you click and see results. The look was first designed in **Google Stitch**.
+* **Docker Compose** (the "shipping box"): one command starts both parts together on any computer that has Docker, with the models mounted in.
+
+## 0.7 What we actually found
+* **Repair quality.** On damaged test pictures the average quality rose from 19.3 dB (damaged) to 21.2 dB (all-round repairer), 21.3 dB (nurse + specialists) and 22.2 dB (blended). The nurse is right 98.9 % of the time.
+* **Surprise 1.** The nurse-plus-specialists design is *not* clearly better than one well-trained all-round repairer. Its real benefit is that clean pictures are returned exactly unchanged.
+* **Surprise 2.** For blur, all squeezed-tube repairers produce a picture that scores *lower* than the blurry input, because rebuilding loses texture. The blended system does better here because "leave it alone" is one of its choices.
+* **Weak spot.** Pictures with black backgrounds: a black hole cannot be told apart from genuine black, so every model invents a grey-beige background.
+* **Sketches.** Recognisable faces whose strokes change with the style; dense hair is under-drawn; the model starts overfitting early because only 899 training pairs exist.
+* **First attempt was worse.** Our first Task 1 run chose the smallest tube and scored only 20.6 dB, so we widened the search and trained longer (21.3 dB). We report both.
+
+## 0.8 What we did, in order
+1. Read the assignment and planned (`PLAN.md`).
+2. Wrote the data and damage code and tested it (10 unit tests).
+3. Wrote all training code and tested it end-to-end on a tiny CPU run.
+4. Found our laptop GPU crashes; moved training to Kaggle's free T4 GPUs (about 2.3 hours in total).
+5. Evaluated every model on the fixed test list; produced tables, figures and failure analyses.
+6. Built the web app (backend, frontend, Docker) and tested it with the real models (15 API tests).
+7. Wrote the IEEE report in LaTeX, recorded the demo video, pushed everything to GitHub.
+8. Audited ourselves against the rubric and filled the gaps.
+
+## 0.9 Mini glossary
+**Autoencoder**: network that squeezes and rebuilds a picture. **Bottleneck / latent**: the narrow middle. **Skip connection**: a shortcut around the middle (not used). **Classifier**: network that picks a label. **Gate**: the nurse in Task 3. **Temperature τ**: dial that makes the blend more even (high) or more decisive (low). **Epoch**: one pass through the training pictures. **Checkpoint**: saved network state. **GAN**: artist-versus-critic training. **U-Net**: network with shortcuts that suits image-to-image tasks. **PatchGAN**: critic that judges small patches. **Embedding**: learned vector that represents a choice such as a style. **Overfitting**: learning the training pictures instead of the general rule.
+
+---
+
+# Part 0b — Technologies used
+
+| Area | Technology | What it was used for |
+|---|---|---|
+| Language / ML | **Python** (3.14 locally, 3.11 in the backend container), **PyTorch 2.11** + torchvision | all models, training loops, losses (SSIM written by us) |
+| Data / metrics | NumPy, Pillow, **scikit-learn** (splits, classification report), OpenCV (backend blur and error heat-map), matplotlib, seaborn | datasets, corruption, metrics, figures |
+| Tuning | **Optuna** (TPE sampler, median pruner) | all four hyper-parameter searches |
+| Tracking | **MLflow 3.16** with SQLite stores | runs, parameters, per-epoch metrics, artefacts |
+| Deployment format | **ONNX** (opset 17) + **ONNX Runtime 1.20** | export, parity check, backend inference |
+| Backend | **FastAPI 0.115**, Uvicorn, python-multipart | REST API, validation, inference service |
+| Frontend | **React 18**, **Vite 5**, **Tailwind CSS 3.4**, Node 22 | browser application; webcam via `getUserMedia` |
+| Packaging | **Docker** + **Docker Compose**, **nginx 1.27** | one-command deployment, static hosting and `/api` proxy |
+| Design | **Google Stitch** | original interface design |
+| Training hardware | **Kaggle** notebooks on NVIDIA **T4** GPUs (local RTX 3050 crashed) | all training |
+| Code hosting | **Git**, **Git LFS 3.7**, **GitHub** | version history, large model files |
+| Report | **LaTeX** (`IEEEtran`), **MiKTeX** | IEEE-format paper |
+| Testing | **pytest**, FastAPI TestClient | 10 pipeline tests, 15 API tests |
+| Demo video | **HyperFrames 0.8** (HTML → MP4), **Puppeteer-core** + headless Chrome (page recording), **ffmpeg**, **Kokoro-82M** text-to-speech | the 5:34 video |
+| AI assistance | **Claude Code** (Anthropic) | coding, debugging, running experiments, writing (disclosed in the report) |
+
+Key papers behind the design choices: denoising autoencoders (Vincent et al. 2008), L1+SSIM loss (Zhao et al. 2017), SSIM (Wang et al. 2004), sparsely-gated MoE (Shazeer et al. 2017), Switch Transformer (Fedus et al. 2022), conditional GAN (Mirza & Osindero 2014), pix2pix (Isola et al. 2017), U-Net (Ronneberger et al. 2015), Optuna (Akiba et al. 2019), Oxford-IIIT Pet (Parkhi et al. 2012), FS2K (Fan et al. 2022).
 
 ---
 
@@ -268,3 +354,106 @@ Upload any JPEG/PNG. For restoration, choose a corruption and severity and press
 * Do **not** claim the narration in the video is your voice — it is a synthetic voice.
 * Do **not** claim the webcam was tested with a physical camera — it was tested with Chrome's fake camera device.
 * Percentages like "98.9 %" refer to the 36,690-sample test manifest; "PSNR averages" exclude clean images unless stated.
+
+---
+
+# Part K — How to run everything (step by step)
+
+## K1. What you need installed
+* **Docker Desktop** (with WSL2 on Windows) — required to run the app.
+* **Git** and **Git LFS** — required to get the model files (`git lfs install` once).
+* Optional: **Python 3.11+** (MLflow, tests, scripts), **Node 22** (frontend development), **MiKTeX** (rebuild the report).
+
+## K2. Run the application (the one required command)
+```bash
+git clone https://github.com/hasannaveed/GenAI-A1.git
+cd GenAI-A1
+git lfs pull                       # normally automatic on clone; makes sure models/*.onnx are real files, not small pointers
+docker compose up --build          # first start builds the images (a few minutes); later starts take seconds
+```
+Then open **http://localhost:8080**. To check it is healthy open **http://localhost:8080/api/health**: it must say `"status":"ok"` and show seven models as `true`. Stop with `Ctrl+C` or, from another terminal, `docker compose down`. To run it in the background use `docker compose up -d --build`.
+
+**Using the four tabs**
+1. *Universal Restoration*: click **Upload image** (or a sample), pick a corruption type and severity, click **Corrupt & restore**. You see the clean image, the corrupted input, the restored image, the error map, PSNR, the corruption settings (with seed) and the inference time. Tick *My image is already corrupted* to upload an already-damaged picture. Click **Download** under the restored image to save it.
+2. *Hard-Routed Restoration*: same controls; additionally shows the four classifier probabilities, the predicted corruption and which expert was used ("identity (bypass)" for clean).
+3. *Soft Mixture-of-Experts Restoration*: same controls; shows the four routing weights as bars with the strongest contributors highlighted.
+4. *Face-to-Sketch Generator*: upload a face photo or click **Use webcam** then **Capture photo**; choose Style 1/2/3; click **Generate sketch**; press **Download PNG**.
+
+**Troubleshooting**
+| Symptom | Fix |
+|---|---|
+| "API: degraded" or models missing | `git lfs pull`; check `models/` has seven `.onnx` files of several MB each (a few-hundred-byte file means an LFS pointer) |
+| Port already in use | change `"8080:80"` in `docker-compose.yml`, or stop whatever uses 8080 |
+| `docker: command not found` / daemon error | start Docker Desktop and wait until it says it is running |
+| First request is slow | the model is loaded on first use (≈ 0.1 s), later calls take 5–40 ms |
+| Webcam button does nothing | allow the camera in the browser; it needs `localhost` or HTTPS |
+
+## K3. See MLflow (experiment tracking)
+The records are in three SQLite databases in the repository:
+
+| Database | Contains | URL once started (as set up on your PC right now) |
+|---|---|---|
+| `results/tasks123/mlflow.db` | Task 1 run A, Task 2 (classifier, specialists, hard routing), Task 3 | http://127.0.0.1:5000 |
+| `results/task1_v2/mlflow.db` | Task 1 run B (deployed) | http://127.0.0.1:5001 |
+| `results/task4/mlflow.db` | Task 4 cGAN | http://127.0.0.1:5002 |
+
+**Start them yourself** (needs `pip install mlflow`; from the repo root):
+```powershell
+.\.venv\Scripts\python -m mlflow ui --backend-store-uri sqlite:///results/tasks123/mlflow.db --port 5000
+.\.venv\Scripts\python -m mlflow ui --backend-store-uri sqlite:///results/task1_v2/mlflow.db --port 5001
+.\.venv\Scripts\python -m mlflow ui --backend-store-uri sqlite:///results/task4/mlflow.db  --port 5002
+```
+(without the project venv use `python -m mlflow ui ...`). Open the address in a browser. **In the top-left pill choose "Model training"** (not "GenAI"), click **Experiments → an experiment name** (e.g. `task3_soft_moe`):
+* the **Runs** table lists every Optuna trial (`moe_trial_0 …`) and the final run (`moe_final`);
+* click a run → **Overview** shows its parameters and final metrics; **Model metrics** shows the per-epoch charts (train loss, validation PSNR/SSIM, gate weights, or for Task 4 the D-real, D-fake, G-adversarial, G-L1 losses);
+* select several trials and click **Compare** to compare parameters side by side.
+
+*Honest limitation:* the **Artifacts** tab of the Task 1–3 runs is empty here, because those artefact folders (figures, ONNX files) were produced on Kaggle and were not copied into the repo. All of those figures are in `results/*/figs/` and in the report. The Task 4 sample images are in `results/task4/mlartifacts/…/samples/` (they will not display inside the MLflow UI because the stored artefact path points to the Kaggle machine).
+
+## K4. Where to see everything else
+| What | Where |
+|---|---|
+| The finished report | `report/main.pdf` (build: `cd report && pdflatex main.tex` twice); sources in `report/` |
+| Demo video | https://youtu.be/1x1cN1sYOV8 |
+| Optuna results | `results/*/…_trials.csv` (every trial) and `…_best.json`; plots in `results/*/figs/*_history.png` and `*_importance.png` |
+| Final selected settings | `configs/final_hyperparameters.json` |
+| Test metrics per corruption and severity | `results/tasks123/results/*.json`, `results/task1_v2/results/…`, `results/task4/task4_test_results*.json` |
+| Example, failure and gate figures | `results/tasks123/figs/`, `results/task1_v2/figs/`, `report/figs/` |
+| Training curves | `results/*/curves/*.png` |
+| Stored corruption manifests | `results/tasks123/manifests/` |
+| ONNX parity numbers | `results/*/results/*onnx*.json`, `results/task4/final.json` |
+| Dataset/split checks and parameter counts | `results/split_check.json`, `results/param_counts.json` |
+| This guide and the rubric audit | `docs/EXPLAINER.docx`, `docs/RUBRIC_SELF_ASSESSMENT.docx` |
+
+## K5. Run the tests
+```bash
+python -m venv .venv && .venv\Scripts\activate         # first time only
+pip install -r requirements.txt                         # large (PyTorch); for API tests only: pip install -r app/backend/requirements.txt pytest httpx
+python -m pytest tests -q                               # 10 data-pipeline tests (needs torch)
+cd app/backend && set MODELS_DIR=../../models && python -m pytest -q     # 15 API tests (PowerShell: $env:MODELS_DIR="../../models")
+```
+
+## K6. Run without Docker (development mode)
+```bash
+# terminal 1 - backend
+set MODELS_DIR=models                                   # PowerShell: $env:MODELS_DIR="models"
+uvicorn app.main:app --app-dir app/backend --port 8000
+# terminal 2 - frontend
+cd app/frontend && npm install && npm run dev           # http://localhost:5173 (proxies /api to port 8000)
+```
+
+## K7. Reproduce the training (optional; needs a GPU)
+* We trained on **Kaggle** (free T4). The notebooks are in `kaggle/` and are generated from `src/` by `scripts/make_kaggle_nb*.py`. Import one on kaggle.com (Create → Import notebook), turn the **GPU accelerator on** and, for Task 4, attach the `fs2k-128` dataset (made with `python scripts/prepare_fs2k.py docs/FS2K/FS2K data/fs2k_128.npz`), then *Save & Run All*. Expect about 70 min (Tasks 1–3), 25 min (Task 1 run B) and 45 min (Task 4).
+* Locally on CPU you can check the code with tiny settings:
+```bash
+python src/restoration_pipeline.py --pets data/pets_128.npz --out out --budget tiny --stages t1,t2cls,t2spec,t3
+python src/task4_gan.py --data data/fs2k_128.npz --out out_gan --trials 2 --trial_epochs 1 --final_epochs 1
+```
+(`data/pets_128.npz` is made by `common.prepare_pets('data', 'data/pets_128.npz')`; see README section 2.) A full-size run on CPU would take days.
+
+## K8. Rebuild the report and the video
+* Report: `cd report && pdflatex main.tex && pdflatex main.tex` (MiKTeX downloads missing packages on first run). Tables are generated from real result files by `python scripts/build_report_tables.py results report/tables`.
+* Video: see `video/README.md` (script, recorder, composition builder, `npx hyperframes render`).
+
+## K9. Live changes during the viva
+See **Part H3** for exact steps (change τ with `scripts/reexport_soft_moe.py`, change severity levels in `SEVERITY` in `app/backend/app/main.py`, change the model path via `MODELS_DIR`).
